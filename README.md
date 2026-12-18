@@ -35,6 +35,7 @@ Requires Node.js 22.23.4 or newer.
 ```bash
 npm ci
 npm run dev        # http://localhost:4321
+npm test           # unit tests (Vitest)
 npm run verify     # format check, type check, tests, production build
 npm run preview    # serve the production build
 ```
