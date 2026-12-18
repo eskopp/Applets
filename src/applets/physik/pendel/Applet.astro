@@ -1,19 +1,9 @@
 ---
 import Field from '../../../components/Field.astro';
 import Tex from '../../../components/Tex.astro';
-import { formatNumber } from '../../../lib/format';
-import { periodRatio, toRadians } from './physics';
 
 const t = String.raw;
 const amplitudes = [5, 10, 30, 60, 90, 120, 150, 170];
-const rows = amplitudes.map((degrees) => {
-  const theta = toRadians(degrees);
-  return {
-    degrees,
-    ratio: periodRatio(theta),
-    sineError: (theta / Math.sin(theta) - 1) * 100,
-  };
-});
 ---
 
 <div class="pendulum-app" data-pendulum>
@@ -302,12 +292,12 @@ const rows = amplitudes.map((degrees) => {
           </tr>
         </thead>
         <tbody>
-          {rows.map((row) => (
-            <tr>
-              <td>{row.degrees}°</td>
-              <td>{formatNumber(row.ratio, 4)}</td>
-              <td>{formatNumber((row.ratio - 1) * 100, 2)} %</td>
-              <td>{formatNumber(row.sineError, 2)} %</td>
+          {amplitudes.map((degrees) => (
+            <tr data-table-row={degrees}>
+              <td>{degrees}°</td>
+              <td data-cell="ratio">–</td>
+              <td data-cell="deviation">–</td>
+              <td data-cell="sine">–</td>
             </tr>
           ))}
         </tbody>
@@ -337,12 +327,14 @@ const rows = amplitudes.map((degrees) => {
 
     <h3>Numerik</h3>
     <p>
-      Die Gleichung zweiter Ordnung wird als System erster Ordnung für <Tex tex={t`\theta`} /> und
-      <Tex tex={t`\omega=\dot\theta`} /> mit dem klassischen Runge-Kutta-Verfahren vierter Ordnung
-      gelöst, mit einem festen Schritt von 1 ms. Die Schrittweite hängt nicht von der Bildrate ab.
-      Dieselbe Methode integriert die linearisierte Gleichung für die Kleinwinkelkurve. Das
-      Verfahren ist nicht symplektisch, die Energie driftet in sehr langen Läufen minimal. Die Tests
-      zeigen eine relative Abweichung unter 10⁻⁹ nach 600 s bei 150° Anfangswinkel.
+      Alle Berechnungen laufen in Rust, das als WebAssembly im Browser ausgeführt wird. Die
+      Oberfläche zeichnet nur und reicht die Eingaben weiter. Die Gleichung zweiter Ordnung wird als
+      System erster Ordnung für <Tex tex={t`\theta`} /> und <Tex tex={t`\omega=\dot\theta`} /> mit
+      dem klassischen Runge-Kutta-Verfahren vierter Ordnung gelöst, mit einem festen Schritt von 1
+      ms. Die Schrittweite hängt nicht von der Bildrate ab. Dieselbe Methode integriert die
+      linearisierte Gleichung für die Kleinwinkelkurve. Das Verfahren ist nicht symplektisch, die
+      Energie driftet in sehr langen Läufen minimal. Die Tests zeigen eine relative Abweichung unter
+      10⁻⁹ nach 600 s bei 150° Anfangswinkel.
     </p>
 
     <h3>Was überprüft wurde</h3>
@@ -357,7 +349,7 @@ const rows = amplitudes.map((degrees) => {
       </li>
       <li>
         Energieerhaltung ohne Dämpfung, monotone Abnahme mit Dämpfung, Zeitumkehr, Unabhängigkeit
-        von der Masse und von der Bildrate.
+        von der Masse und von der Bildrate. Die Tests laufen als Rust-Tests im Repository.
       </li>
     </ul>
 
@@ -384,7 +376,9 @@ const rows = amplitudes.map((degrees) => {
   import { mountPendulum } from './ui';
 
   const root = document.querySelector<HTMLElement>('[data-pendulum]');
-  if (root) mountPendulum(root);
+  if (root) {
+    mountPendulum(root).catch((error: unknown) => console.error('Pendulum failed to start', error));
+  }
 </script>
 
 <style is:global>

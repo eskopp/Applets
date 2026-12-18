@@ -11,3 +11,5 @@ coverage/
 .vscode/
 test-results/
 playwright-report/
+target/
+src/wasm/

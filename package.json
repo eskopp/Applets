@@ -9,15 +9,18 @@
     "node": ">=22.23.4"
   },
   "scripts": {
-    "dev": "astro dev",
-    "build": "astro build",
+    "wasm": "node scripts/build-wasm.mjs",
+    "dev": "npm run wasm -- --dev && astro dev",
+    "build": "npm run wasm && astro build",
     "preview": "astro preview",
-    "check": "astro check",
-    "test": "vitest run",
-    "test:watch": "vitest",
-    "format": "prettier --write .",
-    "format:check": "prettier --check .",
-    "verify": "npm run format:check && npm run check && npm run test && npm run build"
+    "check": "npm run wasm -- --dev && astro check",
+    "test": "vitest run && cargo test --workspace --locked",
+    "test:ts": "vitest run",
+    "test:rust": "cargo test --workspace --locked",
+    "lint:rust": "cargo clippy --workspace --all-targets --locked -- -D warnings",
+    "format": "prettier --write . && cargo fmt --all",
+    "format:check": "prettier --check . && cargo fmt --all --check",
+    "verify": "npm run format:check && npm run lint:rust && npm run test:rust && npm run check && npm run test:ts && npm run build"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.8",
