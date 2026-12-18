@@ -1,0 +1,43 @@
+---
+import Base from '../../layouts/Base.astro';
+import { getCategory } from '../../data/categories';
+import { applets } from '../../data/applets';
+
+const components = import.meta.glob<{ default: (props: Record<string, never>) => unknown }>(
+  '../../applets/*/*/Applet.astro',
+  { eager: true },
+);
+
+export function getStaticPaths() {
+  return applets.map((applet) => ({
+    params: { category: applet.category, slug: applet.slug },
+    props: { applet },
+  }));
+}
+
+const { applet } = Astro.props;
+const category = getCategory(applet.category)!;
+const key = `../../applets/${applet.category}/${applet.slug}/Applet.astro`;
+const entry = components[key];
+if (!entry) throw new Error(`Applet "${applet.slug}" has no Applet.astro`);
+const AppletBody = entry.default as unknown as (props: Record<string, never>) => unknown;
+---
+
+<Base title={applet.title} description={applet.description} currentCategory={applet.category}>
+  <div class="container">
+    <header class="page-head">
+      <ol class="breadcrumb">
+        <li>
+          <a href="/">Start</a>
+        </li>
+        <li>
+          <a href={`/${category.id}/`}>{category.title}</a>
+        </li>
+        <li aria-current="page">{applet.title}</li>
+      </ol>
+      <h1>{applet.title}</h1>
+      <p>{applet.description}</p>
+    </header>
+    <AppletBody />
+  </div>
+</Base>
