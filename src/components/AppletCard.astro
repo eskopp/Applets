@@ -1,0 +1,39 @@
+---
+import type { Applet } from '../lib/applet-types';
+import { getCategory } from '../data/categories';
+
+interface Props {
+  applet: Applet;
+}
+
+const { applet } = Astro.props;
+const category = getCategory(applet.category);
+const searchText = [applet.title, applet.description, applet.tags.join(' '), category?.title ?? '']
+  .join(' ')
+  .toLowerCase();
+---
+
+<li data-applet-card data-search={searchText}>
+  <a class="applet-card" href={applet.href} style={`--hue: ${category?.hue ?? 255}`}>
+    <span class="card-icon">
+      <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.8"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+        set:html={applet.icon}
+      />
+    </span>
+    <h3 class="card-title">{applet.title}</h3>
+    <p class="card-text">{applet.description}</p>
+    <span class="card-meta">
+      <span class="badge">{category?.title}</span>
+      {applet.tags.slice(0, 2).map((tag) => (
+        <span class="badge">{tag}</span>
+      ))}
+    </span>
+  </a>
+</li>
