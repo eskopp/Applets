@@ -21,7 +21,8 @@ npm run format       # Prettier on every file, run before committing
   - `simulation.ts` holds state and time stepping, still without DOM access.
   - `view.ts` draws on canvases, `ui.ts` connects the controls, `Applet.astro` is the markup and text.
 - `src/data/categories.ts` lists the categories. `src/data/applets.ts` finds applets by glob.
-- `src/components`, `src/layouts`, `src/styles/global.css` and `src/lib` are shared. Reuse them.
+- `src/components` (`Field` for a slider with number input, `Tex` for KaTeX, cards, header), `src/layouts`,
+  `src/styles/global.css` and `src/lib` (`canvas`, `chart`, `theme`, `format`) are shared. Reuse them.
 - `src/pages` has the routes. Applet pages need no route of their own.
 
 ## Rules
