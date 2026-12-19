@@ -1,4 +1,5 @@
 import type { CanvasSurface } from '../../../lib/canvas';
+import { toDegrees } from './physics';
 import { formatNumber } from '../../../lib/format';
 
 export interface PendulumColors {
@@ -11,10 +12,8 @@ export interface PendulumColors {
 }
 
 export interface PendulumDrawing {
-  /** Angle of the nonlinear pendulum in rad, for the geometry. */
+  /** Angle of the nonlinear pendulum in rad. */
   theta: number;
-  /** The same angle in degrees, for the label. */
-  thetaDegrees: number;
   /** Angle of the small-angle approximation in rad. */
   linearTheta: number;
   showLinear: boolean;
@@ -100,7 +99,7 @@ export function drawPendulum(
   ctx.fillStyle = colors.text;
   ctx.font = '13px system-ui, sans-serif';
   ctx.textBaseline = 'middle';
-  const label = `θ = ${formatNumber(view.thetaDegrees, 1)}°`;
+  const label = `θ = ${formatNumber(toDegrees(view.theta), 1)}°`;
   const labelSide = view.theta >= 0 ? 1 : -1;
   ctx.textAlign = labelSide > 0 ? 'left' : 'right';
   ctx.fillText(label, pivotX + labelSide * (arcRadius + 10), pivotY + arcRadius * 0.55);

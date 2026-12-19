@@ -6,16 +6,9 @@ export interface ChartColors {
   text: string;
 }
 
-/** The data of a diagram: `count` points, point `index` has the x value `x(index)`. */
-export interface ChartData {
-  count: number;
-  x: (index: number) => number;
-}
-
-export interface ChartSeries {
+export interface ChartSeries<T> {
   color: string;
-  /** y value of the point `index`. */
-  y: (index: number) => number;
+  value: (sample: T) => number;
   width?: number;
   dash?: number[];
 }
@@ -55,11 +48,11 @@ export function symmetricRange(largest: number, floor: number): [number, number]
   return [-limit, limit];
 }
 
-/** Draws axes, grid and the given series as lines. All colors come from the caller. */
-export function drawChart(
+/** Draws axes, grid and the given series of `samples` as lines. All colors come from the caller. */
+export function drawChart<T extends { time: number }>(
   surface: CanvasSurface,
-  data: ChartData,
-  series: readonly ChartSeries[],
+  samples: readonly T[],
+  series: readonly ChartSeries<T>[],
   options: ChartOptions,
   colors: ChartColors,
 ): void {
@@ -143,9 +136,10 @@ export function drawChart(
     ctx.setLineDash(line.dash ?? []);
     ctx.beginPath();
     let started = false;
-    for (let index = 0; index < data.count; index += 1) {
-      const px = x(data.x(index));
-      const py = y(line.y(index));
+    for (const sample of samples) {
+      if (sample.time < options.xMin - 1) continue;
+      const px = x(sample.time);
+      const py = y(line.value(sample));
       if (started) ctx.lineTo(px, py);
       else {
         ctx.moveTo(px, py);
