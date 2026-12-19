@@ -30,11 +30,11 @@ src/
 
 ## Applets
 
-| Category   | Applets                                                                                                                                                                                                 |
-| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Physik     | Mathematisches Pendel, Schwerer Kreisel, N-Körper-Gravitationssimulation, Doppelpendel und Chaos, Rutherford-Streuung, Freier Kreisel (labile mittlere Achse), Schrödinger-Gleichung in einer Dimension |
-| Chemie     | Atomorbitale in 3D, Wasserstoffatom und Spektroskopie, Molekülorbitaldiagramme, Chemische Oszillationen (Brusselator), Molekülschwingungen und IR-Spektroskopie                                         |
-| Mathematik | Funktionenplotter, Komplexe Funktionen und Abbildungen, Matrizen und lineare Transformationen, Vektorräume und Basen                                                                                    |
+| Category   | Applets                                                                                                                                                                                                                                  |
+| ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Physik     | Mathematisches Pendel, Schwerer Kreisel, Kardanisch aufgehängter Kreisel, N-Körper-Gravitationssimulation, Doppelpendel und Chaos, Rutherford-Streuung, Freier Kreisel (labile mittlere Achse), Schrödinger-Gleichung in einer Dimension |
+| Chemie     | Atomorbitale in 3D, Wasserstoffatom und Spektroskopie, Molekülorbitaldiagramme, Chemische Oszillationen (Brusselator), Molekülschwingungen und IR-Spektroskopie                                                                          |
+| Mathematik | Funktionenplotter, Komplexe Funktionen und Abbildungen, Matrizen und lineare Transformationen, Vektorräume und Basen                                                                                                                     |
 
 Each applet has an explanation with formulas, the limits of its model and the list of what its unit tests verify.
 
