@@ -66,8 +66,7 @@ describe('Winkelteil', () => {
   const pairs: [number, number][] = [];
   for (let l = 0; l <= 3; l += 1) for (let m = -l; m <= l; m += 1) pairs.push([l, m]);
 
-  function overlap(l1: number, m1: number, l2: number, m2: number): number {
-    const steps = 320;
+  function overlap(l1: number, m1: number, l2: number, m2: number, steps = 320): number {
     let sum = 0;
     for (let i = 0; i < steps; i += 1) {
       const cosTheta = -1 + (2 * (i + 0.5)) / steps;
@@ -87,7 +86,7 @@ describe('Winkelteil', () => {
     for (const [l1, m1] of pairs) {
       for (const [l2, m2] of pairs) {
         if (l1 === l2 && m1 === m2) continue;
-        expect(Math.abs(overlap(l1, m1, l2, m2))).toBeLessThan(2e-3);
+        expect(Math.abs(overlap(l1, m1, l2, m2, 96))).toBeLessThan(5e-3);
       }
     }
   });

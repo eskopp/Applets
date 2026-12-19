@@ -107,6 +107,37 @@ export class Controls {
     };
   }
 
+  text(options: {
+    id: string;
+    label: string;
+    value: string;
+    placeholder?: string;
+    onChange: (value: string) => void;
+  }) {
+    const field = document.createElement('div');
+    field.className = 'field';
+    const id = `text-${options.id}`;
+    field.innerHTML = `<div class="field-head"><label for="${id}"></label></div><input id="${id}" type="text" autocomplete="off" spellcheck="false" /><p class="hint" role="alert" hidden></p>`;
+    query<HTMLElement>(field, 'label').textContent = options.label;
+    const input = query<HTMLInputElement>(field, 'input');
+    input.value = options.value;
+    if (options.placeholder) input.placeholder = options.placeholder;
+    const message = query<HTMLElement>(field, '.hint');
+    input.addEventListener('input', () => options.onChange(input.value));
+    this.container.append(field);
+    return {
+      get: () => input.value,
+      set: (value: string) => {
+        input.value = value;
+      },
+      error: (text: string | null) => {
+        message.hidden = text === null;
+        message.textContent = text ?? '';
+        input.setAttribute('aria-invalid', text === null ? 'false' : 'true');
+      },
+    };
+  }
+
   checkbox(label: string, checked: boolean, onChange: (checked: boolean) => void) {
     const wrapper = document.createElement('label');
     wrapper.className = 'checkbox';

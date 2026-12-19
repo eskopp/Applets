@@ -500,6 +500,7 @@ input[type='range'] {
   cursor: pointer;
 }
 input[type='number'],
+input[type='text'],
 select {
   width: 100%;
   padding: 0.4rem 0.5rem;
