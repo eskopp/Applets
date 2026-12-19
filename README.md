@@ -28,6 +28,14 @@ src/
   styles/global.css            design system
 ```
 
+## Relationship to Studium
+
+[Studium](https://studium.erikskopp.de) is the textbook of the study programme and contains the small
+didactic applets inside its articles. This platform holds the large, self-contained simulations. The
+two repositories are independent and link to each other with absolute HTTPS links to existing pages.
+An applet lists the matching theory articles in the `studium` field of its `meta.ts`. The rules are in
+[AGENTS.md](AGENTS.md).
+
 ## Local development
 
 Requires Node.js 22.23.4 or newer.

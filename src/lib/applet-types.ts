@@ -15,6 +15,21 @@ export interface AppletMeta {
   added: string;
   /** Sort order inside a category, lower comes first. */
   order?: number;
+  /**
+   * Articles on https://studium.erikskopp.de that explain the theory behind the applet. Only link
+   * to pages that exist. The url must be absolute and start with `STUDIUM_ORIGIN`.
+   */
+  studium?: StudiumLink[];
+}
+
+/** Origin of the textbook site that this platform links to. */
+export const STUDIUM_ORIGIN = 'https://studium.erikskopp.de/';
+
+export interface StudiumLink {
+  /** Link text, German. */
+  title: string;
+  /** Absolute HTTPS url of the article. */
+  url: string;
 }
 
 export interface Applet extends AppletMeta {
