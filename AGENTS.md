@@ -20,9 +20,21 @@ npm run format       # Prettier on every file, run before committing
   - `physics.ts` or `logic.ts` holds pure computation without DOM access, with `*.test.ts` next to it.
   - `simulation.ts` holds state and time stepping, still without DOM access.
   - `view.ts` draws on canvases, `ui.ts` connects the controls, `Applet.astro` is the markup and text.
+  - The pendulum and the heavy top use their own markup (`Field.astro`). All newer applets use the
+    shared kit instead, see below.
 - `src/data/categories.ts` lists the categories. `src/data/applets.ts` finds applets by glob.
 - `src/components` (`Field` for a slider with number input, `Tex` for KaTeX, cards, header), `src/layouts`,
   `src/styles/global.css` and `src/lib` (`canvas`, `chart`, `theme`, `format`) are shared. Reuse them.
+- Shared applet kit (use it for new applets, it removes most boilerplate):
+  - `src/components/Frame.astro` renders the layout: canvases (`canvases` prop, one panel each), a
+    readout panel, a controls panel and the explanation in the default slot.
+  - `src/lib/kit.ts`: `mountKit(root, readouts)` returns the controls builder (`slider`, `select`,
+    `checkbox`, `text`, `buttons`, `hint`), `setReadout`, the theme `palette`, `surface(id)` for a
+    canvas, `render(draw)` (redraws on resize and theme change) and `createLoop` for animations.
+  - `src/lib/plot.ts`: `Plot` draws axes, grid, curves, dots and labels in data coordinates.
+  - `src/lib/expression.ts`: a safe expression parser (no `eval`) for functions of x, parameters
+    and, via `check` with extra names, for complex expressions.
+  - `src/lib/ode.ts` (`rk4Step`) and `src/lib/math.ts` for numerics.
 - `src/pages` has the routes. Applet pages need no route of their own.
 
 ## Rules
@@ -33,6 +45,8 @@ npm run format       # Prettier on every file, run before committing
   output is fine.
 - No backend, database, accounts, tracking or third-party runtime requests. Fonts are system fonts,
   formulas are rendered at build time with KaTeX.
+- Physical and mathematical models state their limits in the explanation text (`Grenzen`), name
+  units and formulas, and list what the tests verify (`Was überprüft wurde`).
 - Never fill a category with invented or non-working applets. An empty category stays empty.
 - Every applet needs unit tests for its computation, including known limits and conservation laws.
 - Accessibility: labelled controls, keyboard operation, visible focus, `prefers-reduced-motion`

@@ -23,10 +23,20 @@ src/
   components/                  shared Astro components (header, cards, formulas)
   data/                        category list and applet discovery
   layouts/                     page shell
-  lib/                         shared helpers (canvas, theme, number format)
+  lib/                         shared helpers (canvas, plots, theme, expression parser, applet kit)
   pages/                       routes
   styles/global.css            design system
 ```
+
+## Applets
+
+| Category   | Applets                                                                                                                                                                                                 |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Physik     | Mathematisches Pendel, Schwerer Kreisel, N-Körper-Gravitationssimulation, Doppelpendel und Chaos, Rutherford-Streuung, Freier Kreisel (labile mittlere Achse), Schrödinger-Gleichung in einer Dimension |
+| Chemie     | Atomorbitale in 3D, Wasserstoffatom und Spektroskopie, Molekülorbitaldiagramme, Chemische Oszillationen (Brusselator), Molekülschwingungen und IR-Spektroskopie                                         |
+| Mathematik | Funktionenplotter, Komplexe Funktionen und Abbildungen, Matrizen und lineare Transformationen, Vektorräume und Basen                                                                                    |
+
+Each applet has an explanation with formulas, the limits of its model and the list of what its unit tests verify.
 
 ## Relationship to Studium
 
@@ -56,7 +66,11 @@ npm run preview    # serve the production build
 4. Add `Applet.astro` with the markup, the explanation and a `<script>` that wires the user interface.
 5. Run `npm run verify`. The card, the category page, the search entry and the sitemap entry appear on their own.
 
-The pendulum in `src/applets/physik/pendel` is the reference implementation.
+The pendulum in `src/applets/physik/pendel` is the reference for a hand-built page. New applets
+should use the shared kit: `src/components/Frame.astro` for the layout and `src/lib/kit.ts`,
+`src/lib/plot.ts` in the script (see for example `src/applets/chemie/chemische-oszillationen`).
+Links to the matching Studium articles go into the `studium` field of `meta.ts`. Only link to pages
+that exist and answer with 200.
 
 ## Deployment
 
