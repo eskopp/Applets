@@ -43,3 +43,27 @@ npm run format       # Prettier on every file, run before committing
   "Generated with" footer.
 - Changes go through pull requests. Merge with squash after CI is green, the PR title becomes the
   commit title.
+
+## Relationship to Studium
+
+Two independent sites share a division of labour. Neither repository builds, fetches or syncs
+anything from the other.
+
+- `eskopp/Studium` (https://studium.erikskopp.de) is the textbook. Small didactic applets live
+  **inside its articles**: one idea per applet, compact, no interruption of the reading flow. Typical
+  examples: changing the parameters of a function, a simple vector picture, forces, a tiny pendulum,
+  a single orbital shape, a simple chemical equilibrium.
+- `eskopp/Applets` (this repository) holds the **large, self-contained simulations** with their own
+  page: many-body problems, gyroscopes, numerical solutions of differential equations, quantum
+  simulations, three-dimensional orbitals, molecular dynamics, complex reaction simulations, virtual
+  experiments. This platform is independent of the study programme and may cover other topics too.
+- Decide by complexity and didactic use. If it needs more than a screen of controls, long running
+  numerics, 3D or its own explanation, it belongs here. Do not duplicate a complex simulation in
+  Studium, link to it instead.
+- Links go both ways, always as absolute HTTPS URLs to the exact article or applet, never to a start
+  page, never relative across repositories, never to content that does not exist yet.
+  - Here: the optional `studium` list in `meta.ts` (`{ title, url }`) renders the box "Grundlagen im
+    Studium" below the applet. `src/data/applets.ts` rejects urls that are not on the Studium origin.
+  - In Studium: a sentence with a link in the article that fits the applet.
+- Check every link against the live page before merging. A link that returns anything but 200 must
+  not be merged.

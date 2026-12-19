@@ -39,5 +39,19 @@ const AppletBody = entry.default as unknown as (props: Record<string, never>) =>
       <p>{applet.description}</p>
     </header>
     <AppletBody />
+    {applet.studium && applet.studium.length > 0 && (
+      <aside class="note related" aria-labelledby="related-heading">
+        <p id="related-heading">
+          <strong>Grundlagen im Studium</strong>
+        </p>
+        <ul>
+          {applet.studium.map((link) => (
+            <li>
+              <a href={link.url}>{link.title}</a>
+            </li>
+          ))}
+        </ul>
+      </aside>
+    )}
   </div>
 </Base>

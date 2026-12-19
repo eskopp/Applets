@@ -1,4 +1,4 @@
-import type { Applet, AppletMeta } from '../lib/applet-types';
+import { STUDIUM_ORIGIN, type Applet, type AppletMeta } from '../lib/applet-types';
 import { categories, type CategoryId } from './categories';
 
 const modules = import.meta.glob<{ meta: AppletMeta }>('../applets/*/*/meta.ts', { eager: true });
@@ -14,6 +14,11 @@ function toApplet(path: string, meta: AppletMeta): Applet {
   }
   if (!categories.some((entry) => entry.id === category)) {
     throw new Error(`Applet "${slug}" uses the unknown category folder "${category}"`);
+  }
+  for (const link of meta.studium ?? []) {
+    if (!link.url.startsWith(STUDIUM_ORIGIN) || link.url === STUDIUM_ORIGIN) {
+      throw new Error(`Applet "${slug}": the Studium link "${link.url}" must point to an article`);
+    }
   }
   return { ...meta, slug, href: `/${category}/${slug}/` };
 }
