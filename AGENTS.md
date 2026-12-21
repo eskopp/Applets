@@ -38,6 +38,8 @@ npm run format       # Prettier on every file, run before committing
   - Every canvas gets PNG and JPG download. Diagrams drawn with `Plot` or `drawChart` can also be
     moved and zoomed (`src/lib/view.ts`). A diagram with its own gestures opts out with
     `data-own-view` on the canvas.
+  - "Alles speichern" (`src/lib/report`) builds PDF, PNG and JPG from the controls, the readouts and
+    the canvases it finds in the page, so a new applet needs nothing for it.
   - `src/lib/expression.ts`: a safe expression parser (no `eval`) for functions of x, parameters
     and, via `check` with extra names, for complex expressions.
   - `src/lib/ode.ts` (`rk4Step`) and `src/lib/math.ts` for numerics.
