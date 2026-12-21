@@ -3,7 +3,6 @@ import Base from '../layouts/Base.astro';
 import AppletCard from '../components/AppletCard.astro';
 import { categories } from '../data/categories';
 import { applets, appletsIn } from '../data/applets';
-const activeCategories = categories.filter((c) => appletsIn(c.id).length > 0).length;
 ---
 
 <Base
@@ -11,23 +10,12 @@ const activeCategories = categories.filter((c) => appletsIn(c.id).length > 0).le
   description="Interaktive Simulationen, mathematische Visualisierungen, Lernapplets und Werkzeuge für den Browser."
 >
   <div class="container" data-search-root>
-    <section class="hero" aria-labelledby="titel">
-      <h1 id="titel">
-        Verstehen durch <span class="accent">Ausprobieren</span>
-      </h1>
+    <section class="intro" aria-labelledby="titel">
+      <h1 id="titel">Verstehen durch Ausprobieren</h1>
       <p>
         Interaktive Simulationen, Visualisierungen und Werkzeuge, direkt im Browser. Regler
         verändern, Ergebnisse sehen, Gleichungen nachlesen.
       </p>
-      <ul class="hero-stats">
-        <li>
-          <strong>{applets.length}</strong> Applets
-        </li>
-        <li>
-          <strong>{activeCategories}</strong> Fachgebiete
-        </li>
-        <li>Läuft im Browser, ohne Konto und Tracking</li>
-      </ul>
     </section>
 
     <section aria-labelledby="kategorien">
@@ -38,7 +26,7 @@ const activeCategories = categories.filter((c) => appletsIn(c.id).length > 0).le
         {categories.map((category) => {
           const count = appletsIn(category.id).length;
           return (
-            <a class="category-tile" href={`/${category.id}/`} style={`--hue: ${category.hue}`}>
+            <a class="category-tile" href={`/${category.id}/`}>
               <strong>
                 {category.title}
                 {count > 0 && <span class="count">{count}</span>}
