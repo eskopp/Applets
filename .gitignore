@@ -11,3 +11,10 @@ coverage/
 .vscode/
 test-results/
 playwright-report/
+src-tauri/target/
+src-tauri/gen/
+src-tauri/icons/icon.png
+.flatpak-builder/
+flatpak-build/
+flatpak-repo/
+*.flatpak
