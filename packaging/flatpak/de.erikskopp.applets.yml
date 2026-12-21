@@ -1,0 +1,28 @@
+id: de.erikskopp.applets
+runtime: org.gnome.Platform
+runtime-version: '51'
+sdk: org.gnome.Sdk
+command: applets
+finish-args:
+  - --share=ipc
+  - --socket=wayland
+  - --socket=fallback-x11
+  - --device=dri
+modules:
+  - name: applets
+    buildsystem: simple
+    sources:
+      - type: file
+        path: ../../src-tauri/target/release/applets-desktop
+        dest-filename: applets
+      - type: file
+        path: ../../public/favicon.svg
+      - type: file
+        path: de.erikskopp.applets.desktop
+      - type: file
+        path: de.erikskopp.applets.metainfo.xml
+    build-commands:
+      - install -Dm755 applets /app/bin/applets
+      - install -Dm644 favicon.svg /app/share/icons/hicolor/scalable/apps/de.erikskopp.applets.svg
+      - install -Dm644 de.erikskopp.applets.desktop /app/share/applications/de.erikskopp.applets.desktop
+      - install -Dm644 de.erikskopp.applets.metainfo.xml /app/share/metainfo/de.erikskopp.applets.metainfo.xml
