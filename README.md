@@ -10,7 +10,7 @@ A static platform for small interactive programs that run entirely in the browse
 
 ## Architecture
 
-- [Astro](https://astro.build) generates static pages, TypeScript everywhere, plain CSS with custom properties for light and dark mode.
+- [SvelteKit](https://svelte.dev/docs/kit) prerenders static pages, TypeScript everywhere, Tailwind CSS and [shadcn-svelte](https://shadcn-svelte.com) for the controls, light and dark mode.
 - Every applet lives in its own folder, `src/applets/<category>/<slug>/`, and gets the URL `/<category>/<slug>/`.
 - Each applet separates three layers: pure computation (no DOM, unit tested), simulation state and time stepping, and the user interface with its drawing code.
 - The start page, the category pages, the search and the sitemap are built from the applet metadata, nothing has to be registered by hand.
@@ -20,12 +20,11 @@ A static platform for small interactive programs that run entirely in the browse
 ```
 src/
   applets/<category>/<slug>/   one applet: meta, computation, simulation, view, ui, page body
-  components/                  shared Astro components (header, cards, formulas)
   data/                        category list and applet discovery
-  layouts/                     page shell
   lib/                         shared helpers (canvas, plots, theme, expression parser, applet kit)
-  pages/                       routes
-  styles/global.css            design system
+  lib/components/              Svelte components, ui/ is shadcn-svelte
+  routes/                      pages
+  app.css                      theme
 ```
 
 ## Applets
@@ -52,7 +51,7 @@ Requires Node.js 22.23.4 or newer.
 
 ```bash
 npm ci
-npm run dev        # http://localhost:4321
+npm run dev        # http://localhost:5173
 npm test           # unit tests (Vitest)
 npm run verify     # format check, type check, tests, production build
 npm run preview    # serve the production build
@@ -63,11 +62,11 @@ npm run preview    # serve the production build
 1. Create `src/applets/<category>/<slug>/`. The category must be one of the ids in `src/data/categories.ts`.
 2. Add `meta.ts` exporting `meta` (German title and description, tags, an SVG icon, the release date).
 3. Put the computation into a module without DOM access and write tests for it next to it, including known limits and conservation laws.
-4. Add `Applet.astro` with the markup, the explanation and a `<script>` that wires the user interface.
+4. Add `Applet.svelte` with the markup, the explanation and an `onMount` that wires the user interface.
 5. Run `npm run verify`. The card, the category page, the search entry and the sitemap entry appear on their own.
 
 The pendulum in `src/applets/physik/pendel` is the reference for a hand-built page. New applets
-should use the shared kit: `src/components/Frame.astro` for the layout and `src/lib/kit.ts`,
+should use the shared kit: `src/lib/components/Frame.svelte` for the layout and `src/lib/kit.ts`,
 `src/lib/plot.ts` in the script (see for example `src/applets/chemie/chemische-oszillationen`).
 Links to the matching Studium articles go into the `studium` field of `meta.ts`. Only link to pages
 that exist and answer with 200.

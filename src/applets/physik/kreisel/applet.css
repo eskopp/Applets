@@ -1,0 +1,30 @@
+.top-app .stage-canvas {
+  height: clamp(18rem, 52vw, 28rem);
+}
+.top-app .chart-canvas {
+  height: clamp(13rem, 32vw, 17rem);
+}
+.top-app .controls {
+  position: sticky;
+  top: 9rem;
+}
+@media (max-width: 62rem) {
+  .top-app .controls {
+    position: static;
+  }
+  .top-app .stage {
+    display: contents;
+  }
+  .top-app [data-slot='top'] {
+    order: 1;
+  }
+  .top-app [data-slot='controls'] {
+    order: 2;
+  }
+  .top-app [data-slot='angle'] {
+    order: 3;
+  }
+  .top-app [data-slot='values'] {
+    order: 4;
+  }
+}

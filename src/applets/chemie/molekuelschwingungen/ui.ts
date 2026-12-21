@@ -76,20 +76,14 @@ export function mountVibrations(root: HTMLElement): void {
     .querySelector<HTMLElement>('#select-mode')
     ?.closest<HTMLElement>('.field');
   const levelField = root.querySelector<HTMLElement>('[data-field="level"]');
-  const modeElement = root.querySelector<HTMLSelectElement>('#select-mode');
   const refreshControls = () => {
     if (levelField) levelField.hidden = choice.kind !== 'di';
     if (selectField) selectField.hidden = choice.kind !== 'poly';
-    if (modeElement && choice.kind === 'poly') {
-      modeElement.innerHTML = '';
-      choice.molecule.modes.forEach((mode, index) => {
-        const option = document.createElement('option');
-        option.value = String(index);
-        option.textContent = mode.name;
-        modeElement.append(option);
-      });
-      modeElement.value = '0';
-      modeSelect.set('0');
+    if (choice.kind === 'poly') {
+      modeSelect.setOptions(
+        choice.molecule.modes.map((mode, index) => ({ value: String(index), label: mode.name })),
+        '0',
+      );
     }
   };
   kit.controls.hint(

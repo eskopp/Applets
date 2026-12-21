@@ -1,6 +1,6 @@
 # Working on Applets
 
-Applets is a static site (Astro, TypeScript, no backend) with interactive applets, simulations and
+Applets is a static site (SvelteKit, TypeScript, Tailwind CSS, shadcn-svelte, no backend) with interactive applets, simulations and
 tools. The public site is German, source code and technical documentation are English. The site is
 published at https://applets.erikskopp.de through GitHub Pages.
 
@@ -8,7 +8,7 @@ published at https://applets.erikskopp.de through GitHub Pages.
 
 ```bash
 npm ci               # install
-npm run dev          # local site at http://localhost:4321
+npm run dev          # local site at http://localhost:5173
 npm run verify       # format check, type check, unit tests and build, same as CI
 npm run format       # Prettier on every file, run before committing
 ```
@@ -19,23 +19,31 @@ npm run format       # Prettier on every file, run before committing
   - `meta.ts` exports `meta`: title, description, category, tags, icon, date. Texts are German.
   - `physics.ts` or `logic.ts` holds pure computation without DOM access, with `*.test.ts` next to it.
   - `simulation.ts` holds state and time stepping, still without DOM access.
-  - `view.ts` draws on canvases, `ui.ts` connects the controls, `Applet.astro` is the markup and text.
-  - The pendulum and the heavy top use their own markup (`Field.astro`). All newer applets use the
-    shared kit instead, see below.
+  - `view.ts` draws on canvases, `ui.ts` connects the controls, `Applet.svelte` is the markup and text.
+  - The pendulum and the heavy top use their own markup, all other applets use `Frame.svelte`.
 - `src/data/categories.ts` lists the categories. `src/data/applets.ts` finds applets by glob.
-- `src/components` (`Field` for a slider with number input, `Tex` for KaTeX, cards, header), `src/layouts`,
-  `src/styles/global.css` and `src/lib` (`canvas`, `chart`, `theme`, `format`) are shared. Reuse them.
+- `src/lib` is shared (`canvas`, `chart`, `theme`, `format`), `src/lib/components` holds the Svelte
+  components and `src/app.css` the theme. Reuse them.
+- `src/lib/components/ui` is code from [shadcn-svelte](https://shadcn-svelte.com), added with
+  `npx shadcn-svelte@latest add <name>`. It is not formatted by Prettier. The slider has one local
+  change, the `thumbLabel` prop.
 - Shared applet kit (use it for new applets, it removes most boilerplate):
-  - `src/components/Frame.astro` renders the layout: canvases (`canvases` prop, one panel each), a
-    readout panel, a controls panel and the explanation in the default slot.
+  - `src/lib/components/Frame.svelte` renders the layout: canvases (`canvases` prop, one panel
+    each), a readout panel, a controls panel and the explanation as its children.
   - `src/lib/kit.ts`: `mountKit(root, readouts)` returns the controls builder (`slider`, `select`,
     `checkbox`, `text`, `buttons`, `hint`), `setReadout`, the theme `palette`, `surface(id)` for a
     canvas, `render(draw)` (redraws on resize and theme change) and `createLoop` for animations.
+    The controls are the components in `src/lib/components/controls`.
   - `src/lib/plot.ts`: `Plot` draws axes, grid, curves, dots and labels in data coordinates.
   - `src/lib/expression.ts`: a safe expression parser (no `eval`) for functions of x, parameters
     and, via `check` with extra names, for complex expressions.
   - `src/lib/ode.ts` (`rk4Step`) and `src/lib/math.ts` for numerics.
-- `src/pages` has the routes. Applet pages need no route of their own.
+- `src/routes` has the pages. Applet pages need no route of their own. The site is prerendered with
+  `adapter-static` into `dist` for GitHub Pages, so nothing may need a server.
+- Links reload the whole page (`data-sveltekit-reload` in `src/app.html`), because applets do not
+  clean up their loops and listeners. Do not remove it without adding that cleanup.
+- Formulas are written as `<Tex tex={t`...`} />`. `tex-preprocess.js` renders them at build time, so
+  the argument must be a literal.
 
 ## Rules
 

@@ -1,0 +1,58 @@
+.stage-canvas {
+  height: clamp(17rem, 52vw, 26rem);
+}
+.chart-canvas {
+  height: clamp(13rem, 32vw, 17rem);
+}
+.energy-bar {
+  display: flex;
+  height: 0.9rem;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--surface-2);
+}
+.energy-bar span {
+  display: block;
+  height: 100%;
+  width: 0;
+}
+.energy-bar [data-bar='kinetic'] {
+  background: var(--plot-d);
+}
+.energy-bar [data-bar='potential'] {
+  background: var(--plot-c);
+}
+.pendulum-app .controls {
+  position: sticky;
+  top: 9rem;
+}
+@media (max-width: 62rem) {
+  .pendulum-app .controls {
+    position: static;
+  }
+  .pendulum-app .stage {
+    display: contents;
+  }
+  .pendulum-app [data-slot='pendulum'] {
+    order: 1;
+  }
+  .pendulum-app [data-slot='controls'] {
+    order: 2;
+  }
+  .pendulum-app [data-slot='angle'] {
+    order: 3;
+  }
+  .pendulum-app [data-slot='energy'] {
+    order: 4;
+  }
+  .pendulum-app [data-slot='values'] {
+    order: 5;
+  }
+}
+.table-scroll {
+  overflow-x: auto;
+}
+.pendulum-app .prose table {
+  display: table;
+  min-width: 28rem;
+}

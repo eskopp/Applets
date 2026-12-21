@@ -1,6 +1,7 @@
 import { fitCanvas, observeSize } from '../../../lib/canvas';
 import { drawChart, type ChartColors, type ChartSeries } from '../../../lib/chart';
 import { formatNumber } from '../../../lib/format';
+import { Controls, type SliderHandle } from '../../../lib/kit';
 import { cssColor, onThemeChange } from '../../../lib/theme';
 import { discTop, simplePrecessionRate, slowPrecessionRate } from './physics';
 import { TopSimulation, type Sample, type TopSetup } from './simulation';
@@ -13,6 +14,19 @@ const GRAVITY = 9.81;
 const MAX_EXTENT = 0.4;
 const MAX_FRAME = 0.1;
 const TWO_PI = 2 * Math.PI;
+
+const START = { mass: 1, radius: 0.1, lever: 0.1, spin: 30, angle: 60 };
+const INITIAL = {
+  ...START,
+  rate:
+    Math.round(
+      (slowPrecessionRate(
+        discTop(START.mass, START.radius, START.lever, 9.81),
+        START.spin * 2 * Math.PI,
+        (START.angle * Math.PI) / 180,
+      ) ?? 0) * 100,
+    ) / 100,
+};
 
 type Preset = Partial<Record<FieldName, number>> | 'steady';
 
@@ -37,24 +51,78 @@ function isTypingTarget(target: EventTarget | null): boolean {
 }
 
 export function mountTop(root: HTMLElement): void {
-  const fields = Object.fromEntries(
-    FIELDS.map((name) => [
-      name,
-      {
-        range: query<HTMLInputElement>(root, `[data-field="${name}"] input[type="range"]`),
-        number: query<HTMLInputElement>(root, `[data-field="${name}"] input[type="number"]`),
-      },
-    ]),
-  ) as Record<FieldName, { range: HTMLInputElement; number: HTMLInputElement }>;
-  const values = Object.fromEntries(
-    FIELDS.map((name) => [name, Number(fields[name].range.value)]),
-  ) as Record<FieldName, number>;
+  const kit = new Controls(query<HTMLElement>(root, '[data-controls]'));
+  const [toggleButton] = kit.buttons([
+    { label: 'Start', primary: true, onClick: () => (running ? pause() : start()) },
+    { label: 'Zurücksetzen', onClick: () => restart('Zurückgesetzt, Simulation pausiert') },
+  ]) as [HTMLButtonElement];
+  const status = kit.hint('Bereit');
+  status.setAttribute('role', 'status');
 
-  const toggleButton = query<HTMLButtonElement>(root, '[data-action="toggle"]');
-  const resetButton = query<HTMLButtonElement>(root, '[data-action="reset"]');
-  const status = query<HTMLElement>(root, '[data-status]');
-  const preset = query<HTMLSelectElement>(root, '[data-preset]');
-  const speedSelect = query<HTMLSelectElement>(root, '[data-speed]');
+  const values = {} as Record<FieldName, number>;
+  const sliders = {} as Record<FieldName, SliderHandle>;
+  const addSlider = (
+    name: FieldName,
+    label: string,
+    unit: string,
+    min: number,
+    max: number,
+    step: number,
+    value: number,
+  ) => {
+    values[name] = value;
+    sliders[name] = kit.slider({
+      id: name,
+      label,
+      unit,
+      min,
+      max,
+      step,
+      value,
+      onChange: (next) => {
+        values[name] = next;
+        applyField(name);
+      },
+    });
+  };
+  const preset = kit.select({
+    id: 'preset',
+    label: 'Beispiel',
+    options: [
+      { value: 'custom', label: 'Eigene Werte' },
+      { value: 'steady', label: 'Gleichmäßige Präzession' },
+      { value: 'fast', label: 'Schneller Kreisel mit Nutation' },
+      { value: 'nutation', label: 'Langsamer Kreisel mit Nutation' },
+      { value: 'fall', label: 'Ohne Eigendrehung (fällt)' },
+    ],
+    value: 'steady',
+    onChange: (value) => applyPreset(value),
+  });
+  addSlider('spin', 'Eigendrehung f', '1/s', 0, 60, 0.5, INITIAL.spin);
+  addSlider('angle', 'Anfangsneigung θ₀', '°', 5, 175, 1, INITIAL.angle);
+  addSlider('rate', 'Anfangspräzession φ̇₀', 'rad/s', -20, 20, 0.01, INITIAL.rate);
+  addSlider('mass', 'Masse m', 'kg', 0.1, 5, 0.1, INITIAL.mass);
+  addSlider('radius', 'Scheibenradius R', 'm', 0.03, 0.3, 0.01, INITIAL.radius);
+  addSlider('lever', 'Abstand l des Schwerpunkts', 'm', 0.03, 0.5, 0.01, INITIAL.lever);
+  addSlider('elevation', 'Blickwinkel', '°', 5, 80, 1, 25);
+  kit.select({
+    id: 'speed',
+    label: 'Geschwindigkeit',
+    options: [
+      { value: '0.25', label: 'Zeitlupe ×0,25' },
+      { value: '0.5', label: '×0,5' },
+      { value: '1', label: 'Echtzeit ×1' },
+      { value: '2', label: '×2' },
+    ],
+    value: '1',
+    onChange: (value) => {
+      speed = Number(value);
+    },
+  });
+  kit.hint(
+    'Leertaste: Start und Pause. Taste R: zurücksetzen. Jede Änderung der Werte startet neu.',
+  );
+
   const stage = query<HTMLCanvasElement>(root, '[data-canvas="top"]');
   const angleChart = query<HTMLCanvasElement>(root, '[data-canvas="angle"]');
   const readouts = new Map<string, HTMLElement>();
@@ -70,7 +138,7 @@ export function mountTop(root: HTMLElement): void {
   });
 
   const simulation = new TopSimulation(setupFromValues());
-  let speed = Number(speedSelect.value);
+  let speed = 1;
   let running = false;
   let lastFrame = 0;
   let frameHandle = 0;
@@ -217,12 +285,9 @@ export function mountTop(root: HTMLElement): void {
     else pause(message);
   };
 
-  const writeField = (name: FieldName, value: number, source?: HTMLInputElement) => {
-    const { range, number } = fields[name];
-    const clamped = Math.min(Number(range.max), Math.max(Number(range.min), value));
-    values[name] = clamped;
-    if (source !== range) range.value = String(clamped);
-    if (source !== number) number.value = String(clamped);
+  const writeField = (name: FieldName, value: number) => {
+    sliders[name].set(value);
+    values[name] = sliders[name].get();
   };
 
   const applyField = (name: FieldName) => {
@@ -230,29 +295,12 @@ export function mountTop(root: HTMLElement): void {
       drawAll();
       return;
     }
-    preset.value = 'custom';
+    preset.set('custom');
     restart('Neu gestartet, Simulation pausiert');
   };
 
-  for (const name of FIELDS) {
-    const { range, number } = fields[name];
-    range.addEventListener('input', () => {
-      writeField(name, Number(range.value), range);
-      applyField(name);
-    });
-    number.addEventListener('input', () => {
-      if (number.value === '' || Number.isNaN(Number(number.value))) return;
-      writeField(name, Number(number.value), number);
-      applyField(name);
-    });
-    number.addEventListener('change', () => {
-      writeField(name, Number(number.value));
-      applyField(name);
-    });
-  }
-
-  preset.addEventListener('change', () => {
-    const choice = PRESETS[preset.value];
+  const applyPreset = (value: string) => {
+    const choice = PRESETS[value];
     if (!choice) return;
     if (choice === 'steady') {
       writeField('spin', 30);
@@ -266,16 +314,10 @@ export function mountTop(root: HTMLElement): void {
     } else {
       for (const [name, value] of Object.entries(choice)) writeField(name as FieldName, value);
     }
-    const chosen = preset.value;
     restart('Beispiel geladen');
-    preset.value = chosen;
+    preset.set(value);
     start();
-  });
-  speedSelect.addEventListener('change', () => {
-    speed = Number(speedSelect.value);
-  });
-  toggleButton.addEventListener('click', () => (running ? pause() : start()));
-  resetButton.addEventListener('click', () => restart('Zurückgesetzt, Simulation pausiert'));
+  };
 
   window.addEventListener('keydown', (event) => {
     if (event.ctrlKey || event.metaKey || event.altKey || isTypingTarget(event.target)) return;

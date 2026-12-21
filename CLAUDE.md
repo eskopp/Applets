@@ -10,6 +10,6 @@ Additional notes for working in this repository:
   `typescript-reference` marks the last version before it, the history stays as it is.
 - The DNS record for `applets.erikskopp.de` already exists. Never change DNS settings.
 - `public/CNAME` must stay, it names the custom domain.
-- In `.astro` attributes a backslash is processed (`\t` becomes a tab). Pass TeX with `String.raw`.
+- Pass TeX with `String.raw`, as `<Tex tex={t`...`} />`.
 - Run `npm run verify` before pushing and wait for the `verify` check on the pull request before
   merging, the repository has no branch protection.
