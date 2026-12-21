@@ -35,6 +35,9 @@ npm run format       # Prettier on every file, run before committing
     canvas, `render(draw)` (redraws on resize and theme change) and `createLoop` for animations.
     The controls are the components in `src/lib/components/controls`.
   - `src/lib/plot.ts`: `Plot` draws axes, grid, curves, dots and labels in data coordinates.
+  - Every canvas gets PNG and JPG download. Diagrams drawn with `Plot` or `drawChart` can also be
+    moved and zoomed (`src/lib/view.ts`). A diagram with its own gestures opts out with
+    `data-own-view` on the canvas.
   - `src/lib/expression.ts`: a safe expression parser (no `eval`) for functions of x, parameters
     and, via `check` with extra names, for complex expressions.
   - `src/lib/ode.ts` (`rk4Step`) and `src/lib/math.ts` for numerics.
