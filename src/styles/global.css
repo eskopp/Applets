@@ -1,6 +1,6 @@
 :root {
   color-scheme: light;
-  --bg: #f4f6fb;
+  --bg: #f6f7fb;
   --surface: #ffffff;
   --surface-2: #eef1f8;
   --text: #12151d;
@@ -11,14 +11,15 @@
   --accent-soft: #e6e9fb;
   --focus: #1b2bb0;
   --danger: #b3261e;
-  --shadow: 0 1px 2px rgb(18 21 29 / 0.06), 0 8px 24px rgb(18 21 29 / 0.06);
+  --shadow: 0 1px 2px rgb(18 21 29 / 0.05), 0 10px 30px rgb(18 21 29 / 0.05);
   --plot-grid: #d9deea;
   --plot-axis: #4b5365;
   --plot-a: #2b46d4;
   --plot-b: #d4570a;
   --plot-c: #0f7a4f;
   --plot-d: #6b3fb5;
-  --radius: 14px;
+  --radius: 18px;
+  --glow: rgb(50 67 196 / 0.14);
   --font-ui: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
   --font-text: 'Charter', 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
   --font-mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
@@ -38,6 +39,7 @@
   --focus: #b9c3ff;
   --danger: #ff8f86;
   --shadow: 0 1px 2px rgb(0 0 0 / 0.4), 0 8px 24px rgb(0 0 0 / 0.35);
+  --glow: rgb(154 168 255 / 0.16);
   --plot-grid: #2a3144;
   --plot-axis: #a4acbf;
   --plot-a: #8da0ff;
@@ -248,17 +250,25 @@ a {
 
 /* Hero */
 .hero {
-  padding-block: 3.5rem 2rem;
+  position: relative;
+  margin-top: 1.5rem;
+  padding: clamp(2rem, 6vw, 4rem) clamp(1.25rem, 5vw, 3.5rem);
+  border: 1px solid var(--line);
+  border-radius: calc(var(--radius) + 6px);
+  background:
+    radial-gradient(60rem 22rem at 90% -20%, var(--glow), transparent 70%),
+    radial-gradient(40rem 18rem at -10% 120%, var(--glow), transparent 70%), var(--surface);
+  overflow: hidden;
 }
 .hero h1 {
-  margin: 0 0 0.75rem;
-  max-width: 22ch;
-  font-size: clamp(2rem, 5.5vw, 3.4rem);
-  line-height: 1.08;
-  letter-spacing: -0.03em;
+  margin: 0 0 0.9rem;
+  max-width: 18ch;
+  font-size: clamp(2.2rem, 6vw, 3.8rem);
+  line-height: 1.04;
+  letter-spacing: -0.035em;
 }
 .hero p {
-  max-width: 52ch;
+  max-width: 50ch;
   margin: 0;
   color: var(--muted);
   font-size: 1.15rem;
@@ -266,11 +276,31 @@ a {
 .hero .accent {
   color: var(--accent);
 }
+.hero-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin: 1.6rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.hero-stats li {
+  padding: 0.35rem 0.9rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--bg);
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+.hero-stats strong {
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
 
 .section-title {
-  margin: 2.5rem 0 1rem;
-  font-size: 1.3rem;
-  letter-spacing: -0.01em;
+  margin: 3rem 0 1.1rem;
+  font-size: 1.4rem;
+  letter-spacing: -0.02em;
 }
 
 /* Cards */
@@ -289,8 +319,9 @@ a {
   flex-direction: column;
   gap: 0.6rem;
   height: 100%;
-  padding: 1.1rem;
+  padding: 1.25rem;
   border: 1px solid var(--line);
+  border-top: 4px solid hsl(var(--hue) 65% 55%);
   border-radius: var(--radius);
   background: var(--surface);
   color: var(--text);
@@ -298,11 +329,11 @@ a {
   box-shadow: var(--shadow);
   transition:
     transform 0.15s ease,
-    border-color 0.15s ease;
+    box-shadow 0.15s ease;
 }
 .applet-card:hover {
-  transform: translateY(-2px);
-  border-color: hsl(var(--hue) 60% 55%);
+  transform: translateY(-3px);
+  box-shadow: 0 14px 34px hsl(var(--hue) 60% 40% / 0.18);
 }
 .card-icon {
   display: grid;
@@ -354,28 +385,44 @@ a {
 .category-tiles {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
-  gap: 0.75rem;
+  gap: 0.9rem;
 }
 .category-tile {
   --hue: 255;
-  display: block;
-  padding: 0.9rem 1rem;
+  display: grid;
+  gap: 0.25rem;
+  padding: 1.1rem 1.2rem;
   border: 1px solid var(--line);
-  border-left: 5px solid hsl(var(--hue) 65% 55%);
-  border-radius: 10px;
-  background: var(--surface);
+  border-radius: var(--radius);
+  background: linear-gradient(160deg, hsl(var(--hue) 80% 96%), var(--surface) 65%);
   color: var(--text);
   text-decoration: none;
+  transition: transform 0.15s ease;
+}
+:root[data-theme='dark'] .category-tile {
+  background: linear-gradient(160deg, hsl(var(--hue) 35% 18%), var(--surface) 65%);
 }
 .category-tile:hover {
-  background: var(--surface-2);
+  transform: translateY(-2px);
+  border-color: hsl(var(--hue) 60% 55%);
 }
 .category-tile strong {
-  display: block;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  font-size: 1.1rem;
+}
+.category-tile .count {
+  color: hsl(var(--hue) 55% 38%);
+  font-size: 0.85rem;
+  font-weight: 650;
+}
+:root[data-theme='dark'] .category-tile .count {
+  color: hsl(var(--hue) 80% 78%);
 }
 .category-tile span {
   color: var(--muted);
-  font-size: 0.88rem;
+  font-size: 0.9rem;
 }
 
 .search-state {
@@ -385,8 +432,9 @@ a {
 
 /* Footer */
 .site-footer {
-  margin-top: 4rem;
+  margin-top: 5rem;
   border-top: 1px solid var(--line);
+  background: var(--surface);
   color: var(--muted);
   font-size: 0.9rem;
 }
@@ -673,6 +721,11 @@ select {
     animation: none !important;
     scroll-behavior: auto !important;
   }
+}
+
+.footer-links {
+  display: flex;
+  gap: 1.2rem;
 }
 
 .related {
