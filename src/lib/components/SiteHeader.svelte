@@ -2,6 +2,7 @@
   import { onMount } from 'svelte';
   import { page } from '$app/state';
   import { Button } from '#lib/components/ui/button/index.js';
+  import InstallButton from '#lib/components/pwa/InstallButton.svelte';
   import { Input } from '#lib/components/ui/input/index.js';
   import { categories } from '../../data/categories';
   import { initSearch } from '../search';
@@ -14,7 +15,7 @@
 
 <header class="site-header">
   <div class="wrap">
-    <a class="brand" href="/" aria-label="Applets, zur Startseite"> Applets </a>
+    <a class="brand" href="/" aria-label="Labor, zur Startseite"> Labor </a>
     <form class="header-search" role="search" action="/" method="get" data-search-form>
       <label class="visually-hidden" for="site-search"> Applets suchen </label>
       <Input
@@ -26,6 +27,7 @@
         data-search-input
       />
     </form>
+    <InstallButton />
     <Button variant="ghost" size="icon" onclick={toggleTheme} aria-label="Design wechseln">
       <svg
         class="dark:hidden"

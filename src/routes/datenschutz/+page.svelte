@@ -23,6 +23,10 @@
       .
     </p>
     <p>
+      Damit das Labor ohne Internet läuft, legt ein Service Worker die Dateien der Seite im Cache
+      des Browsers ab. Diese Dateien verlassen dein Gerät nicht.
+    </p>
+    <p>
       Im lokalen Speicher des Browsers wird nur die Wahl zwischen hellem und dunklem Design gemerkt.
       Diese Information verlässt dein Gerät nicht.
     </p>

@@ -4,7 +4,7 @@
 
   let { title, description }: { title: string; description: string } = $props();
 
-  const fullTitle = $derived(page.url.pathname === '/' ? title : `${title} | Applets`);
+  const fullTitle = $derived(page.url.pathname === '/' ? title : `${title} | Labor`);
   const canonical = $derived(new URL(page.url.pathname, SITE).href);
 </script>
 
