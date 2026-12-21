@@ -44,7 +44,10 @@ const desktop = import.meta.env.PUBLIC_APPLETS_DESKTOP === 'true';
     </script>
   </head>
   <body data-desktop={desktop ? 'true' : undefined}>
-    <a class="skip-link" href="#inhalt"> Zum Inhalt springen </a>
+    <a class="skip-link" href="#inhalt">
+      {' '}
+      Zum Inhalt springen{' '}
+    </a>
     <SiteHeader currentCategory={currentCategory} />
     <main id="inhalt">
       <slot />
