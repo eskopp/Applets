@@ -3,6 +3,7 @@ import Base from '../layouts/Base.astro';
 import AppletCard from '../components/AppletCard.astro';
 import { categories } from '../data/categories';
 import { applets, appletsIn } from '../data/applets';
+const activeCategories = categories.filter((c) => appletsIn(c.id).length > 0).length;
 ---
 
 <Base
@@ -18,6 +19,38 @@ import { applets, appletsIn } from '../data/applets';
         Interaktive Simulationen, Visualisierungen und Werkzeuge, direkt im Browser. Regler
         verändern, Ergebnisse sehen, Gleichungen nachlesen.
       </p>
+      <ul class="hero-stats">
+        <li>
+          <strong>{applets.length}</strong> Applets
+        </li>
+        <li>
+          <strong>{activeCategories}</strong> Fachgebiete
+        </li>
+        <li>Läuft im Browser, ohne Konto und Tracking</li>
+      </ul>
+    </section>
+
+    <section aria-labelledby="kategorien">
+      <h2 class="section-title" id="kategorien">
+        Fachgebiete
+      </h2>
+      <div class="category-tiles">
+        {categories.map((category) => {
+          const count = appletsIn(category.id).length;
+          return (
+            <a class="category-tile" href={`/${category.id}/`} style={`--hue: ${category.hue}`}>
+              <strong>
+                {category.title}
+                {count > 0 && <span class="count">{count}</span>}
+              </strong>
+              <span>
+                {category.description}
+                {count === 0 ? ' Noch keine Applets.' : ''}
+              </span>
+            </a>
+          );
+        })}
+      </div>
     </section>
 
     <section aria-labelledby="alle">
@@ -34,26 +67,6 @@ import { applets, appletsIn } from '../data/applets';
       ) : (
         <p class="empty-state">Die ersten Applets sind in Arbeit.</p>
       )}
-    </section>
-
-    <section aria-labelledby="kategorien">
-      <h2 class="section-title" id="kategorien">
-        Kategorien
-      </h2>
-      <div class="category-tiles">
-        {categories.map((category) => {
-          const count = appletsIn(category.id).length;
-          return (
-            <a class="category-tile" href={`/${category.id}/`} style={`--hue: ${category.hue}`}>
-              <strong>{category.title}</strong>
-              <span>
-                {category.description}
-                {count === 0 ? ' Noch keine Applets.' : ''}
-              </span>
-            </a>
-          );
-        })}
-      </div>
     </section>
   </div>
 </Base>
