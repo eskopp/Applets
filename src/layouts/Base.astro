@@ -43,29 +43,25 @@ const desktop = import.meta.env.PUBLIC_APPLETS_DESKTOP === 'true';
       })();
     </script>
   </head>
-  <body>
-    <a class="skip-link" href="#inhalt">
-      Zum Inhalt springen
-    </a>
+  <body data-desktop={desktop ? 'true' : undefined}>
+    <a class="skip-link" href="#inhalt"> Zum Inhalt springen </a>
     <SiteHeader currentCategory={currentCategory} />
     <main id="inhalt">
       <slot />
     </main>
     <SiteFooter />
-    {
-      desktop && (
-        <script is:inline>
-          document.querySelectorAll('a[href]').forEach((link) => {
-            const target = new URL(link.href);
-            if (target.protocol !== location.protocol || target.host !== location.host) {
-              link.removeAttribute('href');
-              link.setAttribute('aria-disabled', 'true');
-              link.title = 'Nur in der Onlineversion verfügbar';
-              link.append(' (online)');
-            }
-          });
-        </script>
-      )
-    }
+    <script>
+      if (document.body.dataset.desktop === 'true') {
+        document.querySelectorAll<HTMLAnchorElement>('a[href]').forEach((link) => {
+          const target = new URL(link.href);
+          if (target.protocol !== location.protocol || target.host !== location.host) {
+            link.removeAttribute('href');
+            link.setAttribute('aria-disabled', 'true');
+            link.title = 'Nur in der Onlineversion verfügbar';
+            link.append(' (online)');
+          }
+        });
+      }
+    </script>
   </body>
 </html>
