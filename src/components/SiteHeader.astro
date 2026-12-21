@@ -1,6 +1,5 @@
 ---
 import { categories, type CategoryId } from '../data/categories';
-import { appletsIn } from '../data/applets';
 
 interface Props {
   currentCategory?: CategoryId | undefined;
@@ -12,39 +11,12 @@ const { currentCategory } = Astro.props;
 <header class="site-header">
   <div class="container">
     <a class="brand" href="/" aria-label="Applets, zur Startseite">
-      <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true">
-        <rect
-          width="64"
-          height="64"
-          rx="14"
-          fill="currentColor"
-          style="color: var(--accent)"
-        ></rect>
-        <path
-          d="M10 38c6-18 12-18 18 0s12 18 18 0 8-12 8-12"
-          fill="none"
-          stroke="var(--accent-ink)"
-          stroke-width="5"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-        ></path>
-      </svg>
       Applets
     </a>
     <form class="header-search" role="search" action="/" method="get" data-search-form>
       <label class="visually-hidden" for="site-search">
         Applets suchen
       </label>
-      <svg
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="2"
-        aria-hidden="true"
-      >
-        <circle cx="11" cy="11" r="7"></circle>
-        <path d="m20 20-3.5-3.5" stroke-linecap="round"></path>
-      </svg>
       <input
         id="site-search"
         name="q"
@@ -60,7 +32,7 @@ const { currentCategory } = Astro.props;
         viewBox="0 0 24 24"
         fill="none"
         stroke="currentColor"
-        stroke-width="2"
+        stroke-width="1.5"
         aria-hidden="true"
       >
         <circle cx="12" cy="12" r="4"></circle>
@@ -74,7 +46,7 @@ const { currentCategory } = Astro.props;
         viewBox="0 0 24 24"
         fill="none"
         stroke="currentColor"
-        stroke-width="2"
+        stroke-width="1.5"
         aria-hidden="true"
       >
         <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" stroke-linejoin="round"></path>
@@ -83,20 +55,15 @@ const { currentCategory } = Astro.props;
   </div>
   <nav class="category-bar" aria-label="Kategorien">
     <div class="container">
-      {categories.map((category) => {
-        const count = appletsIn(category.id).length;
-        return (
-          <a
-            class="category-chip"
-            href={`/${category.id}/`}
-            style={`--hue: ${category.hue}`}
-            aria-current={currentCategory === category.id ? 'page' : undefined}
-          >
-            {category.title}
-            {count > 0 && <span class="count">{count}</span>}
-          </a>
-        );
-      })}
+      {categories.map((category) => (
+        <a
+          class="category-link"
+          href={`/${category.id}/`}
+          aria-current={currentCategory === category.id ? 'page' : undefined}
+        >
+          {category.title}
+        </a>
+      ))}
     </div>
   </nav>
 </header>
