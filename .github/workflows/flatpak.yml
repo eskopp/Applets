@@ -25,7 +25,7 @@ jobs:
       - name: Install system dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev librsvg2-bin libxdo-dev libssl-dev flatpak flatpak-builder
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev librsvg2-bin libxdo-dev libssl-dev flatpak flatpak-builder xvfb xauth dbus-x11
       - name: Build website for desktop
         run: |
           npm ci
@@ -53,6 +53,16 @@ jobs:
             exit 1
           fi
           flatpak run --command=sh de.erikskopp.applets -c 'ldd /app/bin/applets > /tmp/applets-ldd; cat /tmp/applets-ldd; ! grep -q "not found" /tmp/applets-ldd'
+      - name: Smoke-test desktop startup
+        run: |
+          set +e
+          timeout --kill-after=5s 20s dbus-run-session -- xvfb-run -a flatpak run --nosocket=wayland de.erikskopp.applets
+          status=$?
+          set -e
+          if [ "$status" -ne 124 ]; then
+            echo "Unexpected desktop exit status: $status"
+            exit 1
+          fi
       - uses: actions/upload-artifact@v4
         with:
           name: Applets-x86_64-flatpak
