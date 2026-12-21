@@ -137,6 +137,7 @@ export function mountPlotter(root: HTMLElement): void {
 
   const canvas = kit.canvas('plot');
   canvas.style.touchAction = 'none';
+  canvas.dataset.ownView = '';
   const pointers = new Map<number, { x: number; y: number }>();
   let lastPinch = 0;
   const toData = (clientX: number, clientY: number) => {

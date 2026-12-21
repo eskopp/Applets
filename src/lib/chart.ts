@@ -1,4 +1,6 @@
 import type { CanvasSurface } from './canvas';
+import { applyView } from './view';
+import { viewOf } from './view-controls';
 
 export interface ChartColors {
   grid: string;
@@ -57,6 +59,7 @@ export function drawChart<T extends { time: number }>(
   colors: ChartColors,
 ): void {
   const { ctx, width, height } = surface;
+  options = { ...options, ...applyView(options, viewOf(ctx.canvas)) };
   ctx.clearRect(0, 0, width, height);
 
   const left = MARGIN.left;
@@ -67,7 +70,7 @@ export function drawChart<T extends { time: number }>(
     left + ((value - options.xMin) / (options.xMax - options.xMin)) * plotWidth;
   const y = (value: number) =>
     top + plotHeight - ((value - options.yMin) / (options.yMax - options.yMin)) * plotHeight;
-  const formatY = options.formatY ?? ((value: number) => String(value));
+  const formatY = options.formatY ?? ((value: number) => String(Number(value.toPrecision(10))));
 
   ctx.font = '12px system-ui, sans-serif';
   ctx.lineWidth = 1;
@@ -97,7 +100,7 @@ export function drawChart<T extends { time: number }>(
     ctx.moveTo(position, top);
     ctx.lineTo(position, top + plotHeight);
     ctx.stroke();
-    ctx.fillText(String(tick), position, top + plotHeight + 6);
+    ctx.fillText(String(Number(tick.toPrecision(10))), position, top + plotHeight + 6);
   }
 
   ctx.strokeStyle = colors.axis;

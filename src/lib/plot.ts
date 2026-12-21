@@ -1,6 +1,8 @@
 import type { CanvasSurface } from './canvas';
 import { niceTicks } from './chart';
 import type { Palette } from './kit';
+import { applyView } from './view';
+import { viewOf } from './view-controls';
 
 export interface PlotRange {
   xMin: number;
@@ -24,13 +26,15 @@ export class Plot {
   readonly top = MARGIN.top;
   readonly width: number;
   readonly height: number;
+  readonly range: PlotRange;
 
   constructor(
     readonly surface: CanvasSurface,
-    readonly range: PlotRange,
+    range: PlotRange,
     readonly palette: Palette,
     labels?: PlotLabels,
   ) {
+    this.range = applyView(range, viewOf(surface.ctx.canvas));
     this.width = Math.max(10, surface.width - MARGIN.left - MARGIN.right);
     this.height = Math.max(10, surface.height - MARGIN.top - MARGIN.bottom);
     surface.ctx.clearRect(0, 0, surface.width, surface.height);
@@ -47,8 +51,14 @@ export class Plot {
   private axes(labels: PlotLabels): void {
     const { ctx } = this.surface;
     const { range, palette } = this;
-    const formatX = labels.formatX ?? String;
-    const formatY = labels.formatY ?? String;
+    const plain = (value: number) => String(Number(value.toPrecision(10)));
+    const formatX = labels.formatX ?? plain;
+    const formatY = labels.formatY ?? plain;
+    let previous = '';
+    const label = (text: string, x: number, y: number) => {
+      if (text !== previous) ctx.fillText(text, x, y);
+      previous = text;
+    };
     ctx.font = '12px system-ui, sans-serif';
     ctx.lineWidth = 1;
     ctx.fillStyle = palette.muted;
@@ -61,7 +71,7 @@ export class Plot {
       ctx.moveTo(this.left, position);
       ctx.lineTo(this.left + this.width, position);
       ctx.stroke();
-      ctx.fillText(formatY(tick), this.left - 6, position);
+      label(formatY(tick), this.left - 6, position);
     }
     ctx.textAlign = 'center';
     ctx.textBaseline = 'top';
@@ -75,7 +85,7 @@ export class Plot {
       ctx.moveTo(position, this.top);
       ctx.lineTo(position, this.top + this.height);
       ctx.stroke();
-      ctx.fillText(formatX(tick), position, this.top + this.height + 6);
+      label(formatX(tick), position, this.top + this.height + 6);
     }
     ctx.strokeStyle = palette.axis;
     ctx.beginPath();
