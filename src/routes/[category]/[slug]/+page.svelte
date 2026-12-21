@@ -1,6 +1,8 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import Seo from '#lib/components/Seo.svelte';
+  import { Button } from '#lib/components/ui/button/index.js';
+  import { downloadReport, type ReportType } from '#lib/report/report.ts';
   import { addChartTools } from '#lib/chart-tools.ts';
 
   let { data } = $props();
@@ -9,6 +11,8 @@
   const category = $derived(data.category);
 
   let body: HTMLElement;
+  const save = (type: ReportType) => void downloadReport(body, applet.title, applet.slug, type);
+
   // Runs after the applet itself has mounted and drawn.
   onMount(() => addChartTools(body, data.applet.slug));
 </script>
@@ -24,6 +28,12 @@
     </ol>
     <h1>{applet.title}</h1>
     <p>{applet.description}</p>
+    <div class="report-tools">
+      <span>Alles speichern:</span>
+      {#each ['pdf', 'png', 'jpg'] as const as type (type)}
+        <Button variant="outline" size="sm" onclick={() => save(type)}>{type.toUpperCase()}</Button>
+      {/each}
+    </div>
   </header>
   <div bind:this={body}>
     <data.Body />
