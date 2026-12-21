@@ -56,7 +56,8 @@ const desktop = import.meta.env.PUBLIC_APPLETS_DESKTOP === 'true';
       desktop && (
         <script is:inline>
           document.querySelectorAll('a[href]').forEach((link) => {
-            if (new URL(link.href).origin !== location.origin) {
+            const target = new URL(link.href);
+            if (target.protocol !== location.protocol || target.host !== location.host) {
               link.removeAttribute('href');
               link.setAttribute('aria-disabled', 'true');
               link.title = 'Nur in der Onlineversion verfügbar';
