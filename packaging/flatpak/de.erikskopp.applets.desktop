@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Applets
+Comment=Interactive scientific simulations
+Comment[de]=Interaktive wissenschaftliche Simulationen
+Exec=applets
+Icon=de.erikskopp.applets
+Terminal=false
+Categories=Education;Science;
