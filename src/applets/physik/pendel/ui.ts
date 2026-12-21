@@ -1,6 +1,7 @@
 import { fitCanvas, observeSize } from '../../../lib/canvas';
 import { drawChart, symmetricRange, type ChartColors, type ChartSeries } from '../../../lib/chart';
 import { formatNumber } from '../../../lib/format';
+import { Controls, type SliderHandle } from '../../../lib/kit';
 import { cssColor, onThemeChange } from '../../../lib/theme';
 import {
   criticalDamping,
@@ -19,12 +20,8 @@ const FIELDS = ['length', 'angle', 'gravity', 'damping', 'mass'] as const;
 type FieldName = (typeof FIELDS)[number];
 
 const MAX_LENGTH = 5;
+const GRAVITY_PRESETS = [9.81, 1.62, 3.71, 24.79];
 const MAX_FRAME = 0.1;
-
-interface FieldElements {
-  range: HTMLInputElement;
-  number: HTMLInputElement;
-}
 
 function query<T extends Element>(root: ParentNode, selector: string): T {
   const element = root.querySelector<T>(selector);
@@ -38,25 +35,75 @@ function isTypingTarget(target: EventTarget | null): boolean {
 
 /** Connects the controls, the simulation and the three drawings of the pendulum page. */
 export function mountPendulum(root: HTMLElement): void {
-  const fields = Object.fromEntries(
-    FIELDS.map((name) => [
-      name,
-      {
-        range: query<HTMLInputElement>(root, `[data-field="${name}"] input[type="range"]`),
-        number: query<HTMLInputElement>(root, `[data-field="${name}"] input[type="number"]`),
-      },
-    ]),
-  ) as Record<FieldName, FieldElements>;
-  const values = Object.fromEntries(
-    FIELDS.map((name) => [name, Number(fields[name].range.value)]),
-  ) as Record<FieldName, number>;
+  const kit = new Controls(query<HTMLElement>(root, '[data-controls]'));
+  const [toggleButton] = kit.buttons([
+    { label: 'Start', primary: true, onClick: () => (running ? pause() : start()) },
+    { label: 'Zurücksetzen', onClick: () => reset() },
+  ]) as [HTMLButtonElement];
+  const status = kit.hint('Bereit');
+  status.setAttribute('role', 'status');
 
-  const toggleButton = query<HTMLButtonElement>(root, '[data-action="toggle"]');
-  const resetButton = query<HTMLButtonElement>(root, '[data-action="reset"]');
-  const status = query<HTMLElement>(root, '[data-status]');
-  const preset = query<HTMLSelectElement>(root, '[data-preset]');
-  const speedSelect = query<HTMLSelectElement>(root, '[data-speed]');
-  const showLinear = query<HTMLInputElement>(root, '[data-show-linear]');
+  const values = {} as Record<FieldName, number>;
+  const sliders = {} as Record<FieldName, SliderHandle>;
+  const addSlider = (
+    name: FieldName,
+    label: string,
+    unit: string,
+    min: number,
+    max: number,
+    step: number,
+    value: number,
+  ) => {
+    values[name] = value;
+    sliders[name] = kit.slider({
+      id: name,
+      label,
+      unit,
+      min,
+      max,
+      step,
+      value,
+      onChange: (next) => {
+        values[name] = next;
+        applyField(name);
+      },
+    });
+  };
+  addSlider('length', 'Pendellänge L', 'm', 0.2, 5, 0.05, 1);
+  addSlider('angle', 'Anfangswinkel θ₀', '°', 1, 175, 1, 45);
+  addSlider('gravity', 'Erdbeschleunigung g', 'm/s²', 1, 30, 0.01, 9.81);
+  const preset = kit.select({
+    id: 'preset',
+    label: 'Himmelskörper',
+    options: [
+      { value: '9.81', label: 'Erde (9,81)' },
+      { value: '1.62', label: 'Mond (1,62)' },
+      { value: '3.71', label: 'Mars (3,71)' },
+      { value: '24.79', label: 'Jupiter (24,79)' },
+      { value: 'custom', label: 'Eigener Wert' },
+    ],
+    value: '9.81',
+    onChange: (value) => applyPreset(value),
+  });
+  addSlider('damping', 'Dämpfung γ', '1/s', 0, 8, 0.01, 0);
+  addSlider('mass', 'Masse m', 'kg', 0.1, 10, 0.1, 1);
+  const showLinear = kit.checkbox('Kleinwinkelnäherung zeigen', true, () => drawAll());
+  kit.select({
+    id: 'speed',
+    label: 'Geschwindigkeit',
+    options: [
+      { value: '0.25', label: 'Zeitlupe ×0,25' },
+      { value: '0.5', label: '×0,5' },
+      { value: '1', label: 'Echtzeit ×1' },
+      { value: '2', label: '×2' },
+    ],
+    value: '1',
+    onChange: (value) => {
+      speed = Number(value);
+    },
+  });
+  kit.hint('Leertaste: Start und Pause. Taste R: zurücksetzen.');
+
   const stage = query<HTMLCanvasElement>(root, '[data-canvas="pendulum"]');
   const angleChart = query<HTMLCanvasElement>(root, '[data-canvas="angle"]');
   const energyChart = query<HTMLCanvasElement>(root, '[data-canvas="energy"]');
@@ -75,7 +122,7 @@ export function mountPendulum(root: HTMLElement): void {
   });
 
   const simulation = new PendulumSimulation(toRadians(values.angle), paramsFromValues());
-  let speed = Number(speedSelect.value);
+  let speed = 1;
   let running = false;
   let lastFrame = 0;
   let frameHandle = 0;
@@ -138,7 +185,7 @@ export function mountPendulum(root: HTMLElement): void {
       {
         theta: snapshot.nonlinear.theta,
         linearTheta: snapshot.linear.theta,
-        showLinear: showLinear.checked,
+        showLinear: showLinear.get(),
         length: params.length,
         maxLength: MAX_LENGTH,
         mass: params.mass,
@@ -161,7 +208,7 @@ export function mountPendulum(root: HTMLElement): void {
     const angleSeries: ChartSeries<Sample>[] = [
       { color: seriesColors.nonlinear, value: (s) => toDegrees(s.nonlinear), width: 2.5 },
     ];
-    if (showLinear.checked) {
+    if (showLinear.get()) {
       angleSeries.push({
         color: seriesColors.linear,
         value: (s) => toDegrees(s.linear),
@@ -291,14 +338,9 @@ export function mountPendulum(root: HTMLElement): void {
     pause('Zurückgesetzt, Simulation pausiert');
   };
 
-  const writeField = (name: FieldName, value: number, source?: HTMLInputElement) => {
-    const { range, number } = fields[name];
-    const min = Number(range.min);
-    const max = Number(range.max);
-    const clamped = Math.min(max, Math.max(min, value));
-    values[name] = clamped;
-    if (source !== range) range.value = String(clamped);
-    if (source !== number) number.value = String(clamped);
+  const writeField = (name: FieldName, value: number) => {
+    sliders[name].set(value);
+    values[name] = sliders[name].get();
   };
 
   const applyField = (name: FieldName) => {
@@ -308,44 +350,18 @@ export function mountPendulum(root: HTMLElement): void {
       simulation.setParams({ [name]: values[name] });
     }
     if (name === 'gravity') {
-      const match = Array.from(preset.options).find(
-        (option) =>
-          option.value !== 'custom' && Math.abs(Number(option.value) - values.gravity) < 1e-9,
-      );
-      preset.value = match ? match.value : 'custom';
+      const match = GRAVITY_PRESETS.find((option) => Math.abs(option - values.gravity) < 1e-9);
+      preset.set(match === undefined ? 'custom' : String(match));
     }
     updateDerived();
     drawAll();
   };
 
-  for (const name of FIELDS) {
-    const { range, number } = fields[name];
-    range.addEventListener('input', () => {
-      writeField(name, Number(range.value), range);
-      applyField(name);
-    });
-    number.addEventListener('input', () => {
-      if (number.value === '' || Number.isNaN(Number(number.value))) return;
-      writeField(name, Number(number.value), number);
-      applyField(name);
-    });
-    number.addEventListener('change', () => {
-      writeField(name, Number(number.value));
-      applyField(name);
-    });
-  }
-
-  preset.addEventListener('change', () => {
-    if (preset.value === 'custom') return;
-    writeField('gravity', Number(preset.value));
+  const applyPreset = (value: string) => {
+    if (value === 'custom') return;
+    writeField('gravity', Number(value));
     applyField('gravity');
-  });
-  speedSelect.addEventListener('change', () => {
-    speed = Number(speedSelect.value);
-  });
-  showLinear.addEventListener('change', drawAll);
-  toggleButton.addEventListener('click', () => (running ? pause() : start()));
-  resetButton.addEventListener('click', reset);
+  };
 
   window.addEventListener('keydown', (event) => {
     if (event.ctrlKey || event.metaKey || event.altKey || isTypingTarget(event.target)) return;

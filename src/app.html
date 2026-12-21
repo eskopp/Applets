@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <script>
+      (() => {
+        let theme = null;
+        try {
+          theme = localStorage.getItem('applets-theme');
+        } catch {}
+        if (theme !== 'light' && theme !== 'dark') {
+          theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        }
+        document.documentElement.dataset.theme = theme;
+      })();
+    </script>
+    %sveltekit.head%
+  </head>
+  <!-- Applets start loops and window listeners, a full page load is what stops them. -->
+  <body data-sveltekit-reload>
+    <div style="display: contents">%sveltekit.body%</div>
+  </body>
+</html>

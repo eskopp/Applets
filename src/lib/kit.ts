@@ -1,3 +1,11 @@
+import { flushSync, mount, type Component } from 'svelte';
+import ButtonRow from './components/controls/ButtonRow.svelte';
+import CheckboxField from './components/controls/CheckboxField.svelte';
+import Readouts from './components/controls/Readouts.svelte';
+import SelectField from './components/controls/SelectField.svelte';
+import SliderField from './components/controls/SliderField.svelte';
+import TextField from './components/controls/TextField.svelte';
+import { reactive } from './state.svelte';
 import { fitCanvas, observeSize, type CanvasSurface } from './canvas';
 import { formatNumber } from './format';
 import { cssColor, onThemeChange } from './theme';
@@ -19,6 +27,12 @@ export interface SliderOptions {
   onChange: (value: number) => void;
 }
 
+export interface SelectHandle {
+  get: () => string;
+  set: (value: string) => void;
+  setOptions: (options: SelectOptions['options'], selected: string) => void;
+}
+
 export interface SliderHandle {
   get: () => number;
   set: (value: number) => void;
@@ -32,138 +46,85 @@ export interface SelectOptions {
   onChange: (value: string) => void;
 }
 
-/** Builds the controls of an applet with the same markup and classes as `Field.astro`. */
+/** Builds the controls of an applet from the Svelte components in `components/controls`. */
 export class Controls {
   constructor(private readonly container: HTMLElement) {}
 
-  slider(options: SliderOptions): SliderHandle {
-    const field = document.createElement('div');
-    field.className = 'field';
-    field.dataset.field = options.id;
-    const id = `field-${options.id}`;
-    field.innerHTML = `<div class="field-head"><label for="${id}-range"></label><span class="unit"></span></div>
-      <div class="field-row"><input id="${id}-range" type="range" /><input id="${id}-number" type="number" /></div>`;
-    query<HTMLElement>(field, 'label').textContent = options.label;
-    query<HTMLElement>(field, '.unit').textContent = options.unit;
-    const range = query<HTMLInputElement>(field, 'input[type="range"]');
-    const number = query<HTMLInputElement>(field, 'input[type="number"]');
-    for (const input of [range, number]) {
-      input.min = String(options.min);
-      input.max = String(options.max);
-      input.step = String(options.step);
-      input.value = String(options.value);
-    }
-    number.setAttribute('aria-label', `${options.label} in ${options.unit}, genauer Wert`);
-    range.setAttribute('aria-label', options.label);
-    let current = options.value;
-    const write = (value: number, source?: HTMLInputElement) => {
-      current = Math.min(options.max, Math.max(options.min, value));
-      if (source !== range) range.value = String(current);
-      if (source !== number) number.value = String(current);
-    };
-    range.addEventListener('input', () => {
-      write(Number(range.value), range);
-      options.onChange(current);
-    });
-    number.addEventListener('input', () => {
-      if (number.value === '' || Number.isNaN(Number(number.value))) return;
-      write(Number(number.value), number);
-      options.onChange(current);
-    });
-    number.addEventListener('change', () => {
-      write(Number(number.value));
-      options.onChange(current);
-    });
-    this.container.append(field);
+  private add<Props extends Record<string, unknown>>(component: Component<Props>, props: Props) {
+    mount(component, { target: this.container, props });
+    flushSync();
+  }
+
+  slider({ value, ...options }: SliderOptions): SliderHandle {
+    const field = reactive({ value, text: String(value) });
+    this.add(SliderField, { ...options, field });
     return {
-      get: () => current,
-      set: (value) => {
-        write(value);
+      get: () => field.value,
+      set: (next) => {
+        field.value = Math.min(options.max, Math.max(options.min, next));
+        field.text = String(field.value);
+        flushSync();
       },
     };
   }
 
-  select(options: SelectOptions): { get: () => string; set: (value: string) => void } {
-    const field = document.createElement('div');
-    field.className = 'field';
-    const id = `select-${options.id}`;
-    field.innerHTML = `<div class="field-head"><label for="${id}"></label></div><select id="${id}"></select>`;
-    query<HTMLElement>(field, 'label').textContent = options.label;
-    const select = query<HTMLSelectElement>(field, 'select');
-    for (const option of options.options) {
-      const element = document.createElement('option');
-      element.value = option.value;
-      element.textContent = option.label;
-      select.append(element);
-    }
-    select.value = options.value;
-    select.addEventListener('change', () => options.onChange(select.value));
-    this.container.append(field);
+  select({ id, label, options, value, onChange }: SelectOptions): SelectHandle {
+    const field = reactive({ value, options });
+    this.add(SelectField, { id, label, field, onChange });
     return {
-      get: () => select.value,
-      set: (value) => {
-        select.value = value;
+      get: () => field.value,
+      set: (next) => {
+        field.value = next;
+        flushSync();
+      },
+      setOptions: (next, selected) => {
+        field.options = next;
+        flushSync();
+        field.value = selected;
+        flushSync();
       },
     };
   }
 
-  text(options: {
+  text({
+    value,
+    ...options
+  }: {
     id: string;
     label: string;
     value: string;
     placeholder?: string;
     onChange: (value: string) => void;
   }) {
-    const field = document.createElement('div');
-    field.className = 'field';
-    const id = `text-${options.id}`;
-    field.innerHTML = `<div class="field-head"><label for="${id}"></label></div><input id="${id}" type="text" autocomplete="off" spellcheck="false" /><p class="hint" role="alert" hidden></p>`;
-    query<HTMLElement>(field, 'label').textContent = options.label;
-    const input = query<HTMLInputElement>(field, 'input');
-    input.value = options.value;
-    if (options.placeholder) input.placeholder = options.placeholder;
-    const message = query<HTMLElement>(field, '.hint');
-    input.addEventListener('input', () => options.onChange(input.value));
-    this.container.append(field);
+    const field = reactive({ value, error: null as string | null });
+    this.add(TextField, { ...options, field });
     return {
-      get: () => input.value,
-      set: (value: string) => {
-        input.value = value;
+      get: () => field.value,
+      set: (next: string) => {
+        field.value = next;
+        flushSync();
       },
       error: (text: string | null) => {
-        message.hidden = text === null;
-        message.textContent = text ?? '';
-        input.setAttribute('aria-invalid', text === null ? 'false' : 'true');
+        field.error = text;
       },
     };
   }
 
   checkbox(label: string, checked: boolean, onChange: (checked: boolean) => void) {
-    const wrapper = document.createElement('label');
-    wrapper.className = 'checkbox';
-    const input = document.createElement('input');
-    input.type = 'checkbox';
-    input.checked = checked;
-    wrapper.append(input, document.createTextNode(` ${label}`));
-    input.addEventListener('change', () => onChange(input.checked));
-    this.container.append(wrapper);
-    return { get: () => input.checked, set: (value: boolean) => (input.checked = value) };
+    const field = reactive({ checked });
+    this.add(CheckboxField, { label, field, onChange });
+    return {
+      get: () => field.checked,
+      set: (next: boolean) => {
+        field.checked = next;
+        flushSync();
+      },
+    };
   }
 
   buttons(items: readonly { label: string; primary?: boolean; onClick: () => void }[]) {
-    const row = document.createElement('div');
-    row.className = 'button-row';
-    const elements = items.map((item) => {
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.className = item.primary ? 'button primary' : 'button';
-      button.textContent = item.label;
-      button.addEventListener('click', item.onClick);
-      row.append(button);
-      return button;
-    });
-    this.container.append(row);
-    return elements;
+    this.add(ButtonRow, { items });
+    return Array.from(this.container.lastElementChild?.querySelectorAll('button') ?? []);
   }
 
   hint(text: string): HTMLElement {
@@ -175,29 +136,15 @@ export class Controls {
   }
 }
 
-/** Creates the readout list and returns a setter that only touches the DOM when the text changes. */
+/** Creates the readout list and returns its setter. */
 export function createReadouts(
   container: HTMLElement,
   items: readonly { id: string; label: string }[],
 ): (id: string, text: string) => void {
-  const list = document.createElement('dl');
-  list.className = 'readouts';
-  const targets = new Map<string, HTMLElement>();
-  for (const item of items) {
-    const box = document.createElement('div');
-    box.className = 'readout';
-    const term = document.createElement('dt');
-    term.textContent = item.label;
-    const value = document.createElement('dd');
-    value.textContent = '–';
-    box.append(term, value);
-    list.append(box);
-    targets.set(item.id, value);
-  }
-  container.append(list);
+  const values = reactive<Record<string, string>>({});
+  mount(Readouts, { target: container, props: { items, values } });
   return (id, text) => {
-    const target = targets.get(id);
-    if (target && target.textContent !== text) target.textContent = text;
+    values[id] = text;
   };
 }
 
@@ -239,7 +186,7 @@ export interface KitApi {
   render: (draw: () => void) => () => void;
 }
 
-/** Wires up an applet that follows the layout of `Frame.astro`. */
+/** Wires up an applet that follows the layout of `Frame.svelte`. */
 export function mountKit(
   root: HTMLElement,
   readoutItems: readonly { id: string; label: string }[] = [],

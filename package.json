@@ -9,10 +9,10 @@
     "node": ">=22.23.4"
   },
   "scripts": {
-    "dev": "astro dev",
-    "build": "astro build",
-    "preview": "astro preview",
-    "check": "astro check",
+    "dev": "vite dev",
+    "build": "vite build",
+    "preview": "vite preview",
+    "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --fail-on-warnings",
     "test": "vitest run",
     "test:watch": "vitest",
     "format": "prettier --write .",
@@ -20,19 +20,30 @@
     "verify": "npm run format:check && npm run check && npm run test && npm run build"
   },
   "dependencies": {
-    "@astrojs/sitemap": "^3.7.8",
-    "astro": "^7.5.2",
     "katex": "^0.19.1"
   },
   "devDependencies": {
-    "@astrojs/check": "^0.9.12",
+    "@internationalized/date": "^3.12.4",
+    "@lucide/svelte": "^1.94.0",
+    "@sveltejs/adapter-static": "^4.0.1",
+    "@sveltejs/kit": "^3.5.3",
+    "@sveltejs/vite-plugin-svelte": "^7.4.0",
+    "@tailwindcss/vite": "^4.3.5",
     "@types/katex": "^0.16.8",
+    "bits-ui": "^2.24.3",
+    "clsx": "^2.1.1",
     "prettier": "^3.10.3",
-    "prettier-plugin-astro": "^1.1.2",
+    "prettier-plugin-svelte": "^4.2.0",
+    "svelte": "^5.63.0",
+    "svelte-check": "^4.8.1",
+    "tailwind-merge": "^3.7.3",
+    "tailwind-variants": "^3.3.1",
+    "tailwindcss": "^4.3.5",
     "typescript": "^6.0.3",
+    "vite": "^8.4.5",
     "vitest": "^5.1.2"
   },
-  "overrides": {
-    "css-what": "^8.1.0"
+  "imports": {
+    "#lib/*": "./src/lib/*"
   }
 }
