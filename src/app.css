@@ -572,6 +572,29 @@
   .update-notice .button-row {
     margin: 0;
   }
+  .chart-tools {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 0.25rem;
+    margin-top: 0.5rem;
+  }
+  .chart-zoom {
+    display: none;
+    gap: 0.25rem;
+    margin-right: auto;
+  }
+  canvas[data-pannable] + .chart-tools .chart-zoom {
+    display: inline-flex;
+  }
+  canvas[data-pannable] {
+    cursor: grab;
+    /* Vertical swipes still scroll the page. */
+    touch-action: pan-y;
+  }
+  canvas[data-pannable]:active {
+    cursor: grabbing;
+  }
   .footer-links {
     display: flex;
     gap: 1.2rem;

@@ -26,9 +26,13 @@ export function fitCanvas(canvas: HTMLCanvasElement): CanvasSurface {
   return { ctx, width, height };
 }
 
-/** Calls `callback` when the canvas changes its size. Returns a function that stops observing. */
+/** Calls `callback` when the canvas changes its size or the user moves its diagram. Returns a function that stops observing. */
 export function observeSize(canvas: HTMLCanvasElement, callback: () => void): () => void {
   const observer = new ResizeObserver(callback);
   observer.observe(canvas);
-  return () => observer.disconnect();
+  canvas.addEventListener('viewchange', callback);
+  return () => {
+    observer.disconnect();
+    canvas.removeEventListener('viewchange', callback);
+  };
 }
