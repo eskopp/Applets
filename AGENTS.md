@@ -42,7 +42,8 @@ npm run format       # Prettier on every file, run before committing
 - Keep computation, UI and drawing apart. Physics and math modules never touch `document`.
 - TypeScript is the only application language: all computation, drawing and UI. No second
   implementation in another language and no hand-written parallel JavaScript. Generated build
-  output is fine.
+  output is fine. The minimal Tauri desktop shell is the sole Rust exception; it must not
+  contain application or simulation logic.
 - No backend, database, accounts, tracking or third-party runtime requests. Fonts are system fonts,
   formulas are rendered at build time with KaTeX.
 - Physical and mathematical models state their limits in the explanation text (`Grenzen`), name
