@@ -12,6 +12,8 @@ type FieldName = (typeof FIELDS)[number];
 
 const GRAVITY = 9.81;
 const MAX_EXTENT = 0.4;
+const HOME_AZIMUTH = Math.PI / 6;
+const HOME_ELEVATION = 25;
 const MAX_FRAME = 0.1;
 const TWO_PI = 2 * Math.PI;
 
@@ -104,7 +106,7 @@ export function mountTop(root: HTMLElement): void {
   addSlider('mass', 'Masse m', 'kg', 0.1, 5, 0.1, INITIAL.mass);
   addSlider('radius', 'Scheibenradius R', 'm', 0.03, 0.3, 0.01, INITIAL.radius);
   addSlider('lever', 'Abstand l des Schwerpunkts', 'm', 0.03, 0.5, 0.01, INITIAL.lever);
-  addSlider('elevation', 'Blickwinkel', '°', 5, 80, 1, 25);
+  addSlider('elevation', 'Blickwinkel', '°', 5, 80, 1, HOME_ELEVATION);
   kit.select({
     id: 'speed',
     label: 'Geschwindigkeit',
@@ -120,7 +122,7 @@ export function mountTop(root: HTMLElement): void {
     },
   });
   kit.hint(
-    'Leertaste: Start und Pause. Taste R: zurücksetzen. Jede Änderung der Werte startet neu.',
+    'Ziehen dreht die Ansicht, Doppelklick setzt sie zurück. Leertaste: Start und Pause. Taste R: zurücksetzen. Jede Änderung der Werte startet neu.',
   );
 
   const stage = query<HTMLCanvasElement>(root, '[data-canvas="top"]');
@@ -140,6 +142,7 @@ export function mountTop(root: HTMLElement): void {
   const simulation = new TopSimulation(setupFromValues());
   let speed = 1;
   let running = false;
+  let azimuth = HOME_AZIMUTH;
   let lastFrame = 0;
   let frameHandle = 0;
   let topColors: TopColors;
@@ -190,6 +193,7 @@ export function mountTop(root: HTMLElement): void {
         radius: values.radius,
         maxExtent: MAX_EXTENT,
         elevation: toRadians(values.elevation),
+        azimuth,
         trace: snapshot.trace,
       },
       topColors,
@@ -318,6 +322,30 @@ export function mountTop(root: HTMLElement): void {
     preset.set(value);
     start();
   };
+
+  // Dragging turns the view around the vertical axis and tilts it.
+  let drag: { x: number; y: number; elevation: number } | null = null;
+  stage.style.touchAction = 'none';
+  stage.style.cursor = 'grab';
+  stage.addEventListener('pointerdown', (event) => {
+    drag = { x: event.clientX, y: event.clientY, elevation: values.elevation };
+    stage.setPointerCapture(event.pointerId);
+  });
+  stage.addEventListener('pointermove', (event) => {
+    if (!drag) return;
+    azimuth += (event.clientX - drag.x) * 0.01;
+    drag.x = event.clientX;
+    writeField('elevation', Math.round(drag.elevation + (event.clientY - drag.y) * 0.4));
+    drawAll();
+  });
+  for (const type of ['pointerup', 'pointercancel'] as const) {
+    stage.addEventListener(type, () => (drag = null));
+  }
+  stage.addEventListener('dblclick', () => {
+    azimuth = HOME_AZIMUTH;
+    writeField('elevation', HOME_ELEVATION);
+    drawAll();
+  });
 
   window.addEventListener('keydown', (event) => {
     if (event.ctrlKey || event.metaKey || event.altKey || isTypingTarget(event.target)) return;
