@@ -6,7 +6,7 @@
 </script>
 
 <Seo
-  title="Applets: interaktive Simulationen und Werkzeuge"
+  title="Labor: interaktive Simulationen und Werkzeuge"
   description="Interaktive Simulationen, mathematische Visualisierungen, Lernapplets und Werkzeuge für den Browser."
 />
 

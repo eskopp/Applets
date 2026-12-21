@@ -1,6 +1,7 @@
 {
   "extends": "$app/tsconfig",
   "include": ["src", "vite.config.ts", "tex-preprocess.js"],
+  "exclude": ["src/service-worker"],
   "compilerOptions": {
     "strict": true,
     "noUncheckedIndexedAccess": true,

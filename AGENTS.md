@@ -69,6 +69,12 @@ npm run format       # Prettier on every file, run before committing
 - Changes go through pull requests. Merge with squash after CI is green, the PR title becomes the
   commit title.
 
+## Offline mode
+
+- The site is a PWA, see the README. Everything an applet needs must be part of the build or of
+  `public/`: no requests to other origins and no data fetched from a server at runtime.
+- Do not add `skipWaiting` to the install step: a new version waits until the user confirms.
+
 ## Relationship to Studium
 
 Two independent sites share a division of labour. Neither repository builds, fetches or syncs
