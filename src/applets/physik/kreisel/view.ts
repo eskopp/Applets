@@ -23,10 +23,10 @@ export interface TopDrawing {
   maxExtent: number;
   /** Blickwinkel über der Waagerechten in rad. */
   elevation: number;
+  /** Drehung des Blicks um die Senkrechte in rad. */
+  azimuth: number;
   trace: readonly [number, number, number][];
 }
-
-const AZIMUTH = Math.PI / 6;
 
 type Vec = readonly [number, number, number];
 
@@ -35,8 +35,8 @@ function projector(view: TopDrawing, surface: CanvasSurface) {
   const scale = (0.46 * Math.min(surface.width, surface.height)) / view.maxExtent;
   const cx = surface.width / 2;
   const cy = surface.height * 0.62;
-  const cosA = Math.cos(AZIMUTH);
-  const sinA = Math.sin(AZIMUTH);
+  const cosA = Math.cos(view.azimuth);
+  const sinA = Math.sin(view.azimuth);
   const cosE = Math.cos(view.elevation);
   const sinE = Math.sin(view.elevation);
   return ([x, y, z]: Vec) => {
