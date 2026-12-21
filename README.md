@@ -72,6 +72,27 @@ should use the shared kit: `src/components/Frame.astro` for the layout and `src/
 Links to the matching Studium articles go into the `studium` field of `meta.ts`. Only link to pages
 that exist and answer with 200.
 
+## Linux desktop (Flatpak)
+
+The desktop application uses the existing static Astro build in a minimal Tauri shell. All
+simulation logic remains in TypeScript. The Flatpak sandbox has no network access; links to
+external websites are marked unavailable in the desktop edition.
+
+The Flatpak workflow builds an x86_64 bundle on pull requests, manual runs and version tags.
+Download the CI artifact for testing, or get `Applets-x86_64.flatpak` from GitHub Releases after a
+version tag has been built successfully. No AppImage is distributed.
+
+Install Flatpak and set up Flathub for the GNOME runtime if needed, then install the bundle:
+
+```bash
+flatpak remote-add --user --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo
+flatpak install --user ./Applets-x86_64.flatpak
+flatpak run de.erikskopp.applets
+```
+
+The initial installation may download the runtime. After installation, the app does not need an
+internet connection. It does not require a separate Node.js or Rust installation.
+
 ## Deployment
 
 `main` is built and published by `.github/workflows/deploy.yml`. Pull requests run `.github/workflows/ci.yml`. The custom domain is set in the repository's Pages settings and in `public/CNAME`.
