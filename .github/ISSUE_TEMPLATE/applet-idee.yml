@@ -1,0 +1,22 @@
+name: Idee für ein Applet
+description: Schlage eine Simulation oder ein Werkzeug vor.
+labels: [enhancement]
+body:
+  - type: input
+    attributes:
+      label: Fachgebiet
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Was soll man damit sehen oder ausprobieren können?
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Quellen (Formeln, Lehrbuch, Links)
+  - type: checkboxes
+    attributes:
+      label: Mitmachen
+      options:
+        - label: Ich möchte das selbst bauen.
