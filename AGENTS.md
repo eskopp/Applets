@@ -100,3 +100,5 @@ anything from the other.
   - In Studium: a sentence with a link in the article that fits the applet.
 - Check every link against the live page before merging. A link that returns anything but 200 must
   not be merged.
+
+- Shared look: `src/family.css` is the same file in the Studium, Skripte and Labor repositories. Colours and font change there; copy the file to the other two by hand.

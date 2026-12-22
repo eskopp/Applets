@@ -1,0 +1,28 @@
+/* Shared look of studium, skripte and labor.erikskopp.de. The same file lives in all three repositories. */
+:root {
+  --fam-bg: #f5f5f7;
+  --fam-surface: #fff;
+  --fam-text: #1d1d1f;
+  --fam-muted: #6e6e73;
+  --fam-line: #e3e3e8;
+  --fam-accent: #0066cc;
+  --fam-accent-fill: #0071e3;
+  --fam-chip: #e8e8ed;
+  --fam-bar: rgb(245 245 247 / 0.75);
+  --fam-shadow: 0 1px 2px rgb(0 0 0 / 0.04), 0 8px 24px rgb(0 0 0 / 0.05);
+  --fam-radius: 18px;
+  --fam-font: 'Inter Variable', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+:root[data-theme='dark'],
+:root.dark {
+  --fam-bg: #000;
+  --fam-surface: #1c1c1e;
+  --fam-text: #f5f5f7;
+  --fam-muted: #98989d;
+  --fam-line: #303034;
+  --fam-accent: #2997ff;
+  --fam-accent-fill: #0a7aff;
+  --fam-chip: #2c2c2e;
+  --fam-bar: rgb(0 0 0 / 0.72);
+  --fam-shadow: none;
+}
