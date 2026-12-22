@@ -2,7 +2,7 @@
   import Seo from '#lib/components/Seo.svelte';
 </script>
 
-<Seo title="Datenschutz" description="Hinweise zum Datenschutz auf applets.erikskopp.de." />
+<Seo title="Datenschutz" description="Hinweise zum Datenschutz auf labor.erikskopp.de." />
 
 <div class="wrap">
   <header class="page-head">

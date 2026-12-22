@@ -1,8 +1,8 @@
-# Labor (Applets)
+# Labor
 
 Interactive scientific simulations, mathematical visualizations, educational applets and browser-based tools.
 
-Live at **https://applets.erikskopp.de**. The site is in German, the source code and this documentation are in English.
+Live at **https://labor.erikskopp.de**. The site is in German, the source code and this documentation are in English.
 
 ## What it is
 

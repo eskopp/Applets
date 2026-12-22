@@ -1,8 +1,8 @@
-# Working on Applets
+# Working on Labor
 
-Applets is a static site (SvelteKit, TypeScript, Tailwind CSS, shadcn-svelte, no backend) with interactive applets, simulations and
+Labor is a static site (SvelteKit, TypeScript, Tailwind CSS, shadcn-svelte, no backend) with interactive applets, simulations and
 tools. The public site is German, source code and technical documentation are English. The site is
-published at https://applets.erikskopp.de through GitHub Pages.
+published at https://labor.erikskopp.de through GitHub Pages.
 
 ## Commands
 
@@ -86,7 +86,7 @@ anything from the other.
   **inside its articles**: one idea per applet, compact, no interruption of the reading flow. Typical
   examples: changing the parameters of a function, a simple vector picture, forces, a tiny pendulum,
   a single orbital shape, a simple chemical equilibrium.
-- `eskopp/Applets` (this repository) holds the **large, self-contained simulations** with their own
+- `eskopp/Labor` (this repository) holds the **large, self-contained simulations** with their own
   page: many-body problems, gyroscopes, numerical solutions of differential equations, quantum
   simulations, three-dimensional orbitals, molecular dynamics, complex reaction simulations, virtual
   experiments. This platform is independent of the study programme and may cover other topics too.

@@ -16,7 +16,7 @@
       {/if}
     </span>
     <nav class="footer-links" aria-label="Weitere Seiten">
-      <a href="https://github.com/eskopp/Applets">Quelltext auf GitHub</a>
+      <a href="https://github.com/eskopp/Labor">Quelltext auf GitHub</a>
       <a href="/datenschutz/">Datenschutz</a>
     </nav>
   </div>
