@@ -28,6 +28,9 @@
     </ol>
     <h1>{applet.title}</h1>
     <p>{applet.description}</p>
+    {#if applet.authors?.length}
+      <p>Von {applet.authors.join(', ')}</p>
+    {/if}
     <div class="report-tools">
       <span>Alles speichern:</span>
       {#each ['pdf', 'png', 'jpg'] as const as type (type)}

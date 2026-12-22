@@ -11,6 +11,8 @@ export interface AppletMeta {
   tags: string[];
   /** Inner markup of a 24x24 SVG icon drawn with `currentColor`. */
   icon: string;
+  /** Names of the people who built it, shown on the page. */
+  authors?: string[];
   /** ISO date of the first release. */
   added: string;
   /** Sort order inside a category, lower comes first. */

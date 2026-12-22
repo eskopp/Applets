@@ -1,0 +1,17 @@
+name: Fehler melden
+description: Etwas rechnet falsch, sieht kaputt aus oder reagiert nicht.
+labels: [bug]
+body:
+  - type: input
+    attributes:
+      label: Welche Seite?
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Was ist passiert, und was hattest du erwartet?
+    validations:
+      required: true
+  - type: input
+    attributes:
+      label: Gerät und Browser

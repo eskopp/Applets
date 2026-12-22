@@ -71,6 +71,8 @@ should use the shared kit: `src/lib/components/Frame.svelte` for the layout and 
 Links to the matching Studium articles go into the `studium` field of `meta.ts`. Only link to pages
 that exist and answer with 200.
 
+Contributions from any subject are welcome, see [CONTRIBUTING.md](CONTRIBUTING.md).
+
 ## Progressive Web App
 
 The site installs as the app "Labor" and then works without a connection.
