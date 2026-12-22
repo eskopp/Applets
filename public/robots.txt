@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://applets.erikskopp.de/sitemap-index.xml
+Sitemap: https://labor.erikskopp.de/sitemap-index.xml

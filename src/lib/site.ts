@@ -1,1 +1,1 @@
-export const SITE = 'https://applets.erikskopp.de';
+export const SITE = 'https://labor.erikskopp.de';

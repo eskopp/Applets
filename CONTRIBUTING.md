@@ -1,7 +1,7 @@
 # Contributing
 
 New applets, fixes and ideas are welcome, from any subject. You do not have to write code: an
-[idea or a bug report](https://github.com/eskopp/Applets/issues/new/choose) helps too. Issues may be
+[idea or a bug report](https://github.com/eskopp/Labor/issues/new/choose) helps too. Issues may be
 written in German or English. The site is in German, code and technical documentation are English.
 
 ## Getting started
@@ -9,8 +9,8 @@ written in German or English. The site is in German, code and technical document
 You need Node.js 22.23.4 or newer. Fork the repository, then:
 
 ```bash
-git clone https://github.com/<your-name>/Applets.git
-cd Applets
+git clone https://github.com/<your-name>/Labor.git
+cd Labor
 npm ci
 npm run dev          # http://localhost:5173
 git switch -c my-applet
