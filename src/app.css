@@ -1,4 +1,6 @@
 @import 'tailwindcss';
+@import '@fontsource-variable/inter';
+@import './family.css';
 
 @custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
 @custom-variant data-checked (&:where([data-state='checked']));
@@ -28,15 +30,15 @@
 
 :root {
   color-scheme: light;
-  --bg: oklch(1 0 0);
-  --surface: oklch(1 0 0);
-  --surface-2: oklch(0.97 0 0);
-  --text: oklch(0.145 0 0);
-  --muted: oklch(0.556 0 0);
-  --line: oklch(0.922 0 0);
-  --accent: oklch(0.205 0 0);
-  --accent-ink: oklch(0.985 0 0);
-  --focus: oklch(0.708 0 0);
+  --bg: var(--fam-bg);
+  --surface: var(--fam-surface);
+  --surface-2: var(--fam-chip);
+  --text: var(--fam-text);
+  --muted: var(--fam-muted);
+  --line: var(--fam-line);
+  --accent: var(--fam-accent-fill);
+  --accent-ink: #fff;
+  --focus: var(--fam-accent);
   --danger: oklch(0.577 0.245 27.325);
   --plot-grid: oklch(0.922 0 0);
   --plot-axis: oklch(0.556 0 0);
@@ -44,22 +46,22 @@
   --plot-b: #d4570a;
   --plot-c: #0f7a4f;
   --plot-d: #6b3fb5;
-  --radius: 0.625rem;
-  --font-ui: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --radius: 0.875rem;
+  --font-ui: var(--fam-font);
   --font-mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
 }
 
 :root[data-theme='dark'] {
   color-scheme: dark;
-  --bg: oklch(0.145 0 0);
-  --surface: oklch(0.205 0 0);
-  --surface-2: oklch(0.269 0 0);
-  --text: oklch(0.985 0 0);
-  --muted: oklch(0.708 0 0);
-  --line: oklch(1 0 0 / 10%);
-  --accent: oklch(0.922 0 0);
-  --accent-ink: oklch(0.205 0 0);
-  --focus: oklch(0.556 0 0);
+  --bg: var(--fam-bg);
+  --surface: var(--fam-surface);
+  --surface-2: var(--fam-chip);
+  --text: var(--fam-text);
+  --muted: var(--fam-muted);
+  --line: var(--fam-line);
+  --accent: var(--fam-accent-fill);
+  --accent-ink: #fff;
+  --focus: var(--fam-accent);
   --danger: oklch(0.704 0.191 22.216);
   --plot-grid: oklch(1 0 0 / 10%);
   --plot-axis: oklch(0.708 0 0);
@@ -108,7 +110,7 @@
   }
 
   a {
-    color: var(--text);
+    color: var(--fam-accent);
     text-underline-offset: 0.18em;
   }
 
@@ -147,14 +149,32 @@
   }
 
   /* Header */
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    background: var(--fam-bar);
+    backdrop-filter: saturate(180%) blur(20px);
+    -webkit-backdrop-filter: saturate(180%) blur(20px);
+  }
+  .family {
+    display: flex;
+    gap: 1rem;
+    font-size: 0.9rem;
+  }
+  .family a {
+    color: var(--muted);
+    text-decoration: none;
+  }
   .site-header > .wrap {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: 0.75rem 1.25rem;
-    padding-block: 1.25rem 0.75rem;
+    padding-block: 0.7rem 0.35rem;
   }
   .brand {
+    font-size: 1.2rem;
     color: var(--text);
     font-weight: 600;
     letter-spacing: -0.01em;
@@ -190,8 +210,8 @@
     color: var(--text);
   }
   .category-link[aria-current='page'] {
-    border-bottom-color: var(--text);
     color: var(--text);
+    font-weight: 600;
   }
 
   /* Start page */
@@ -201,9 +221,9 @@
   .intro h1 {
     margin: 0 0 0.75rem;
     font-size: clamp(1.9rem, 5vw, 2.8rem);
-    font-weight: 500;
+    font-weight: 700;
     line-height: 1.15;
-    letter-spacing: -0.03em;
+    letter-spacing: -0.02em;
   }
   .intro p {
     max-width: 52ch;
@@ -236,8 +256,8 @@
     gap: 0.35rem;
     height: 100%;
     padding: 1.25rem;
-    border: 1px solid var(--line);
-    border-radius: calc(var(--radius) * 1.4);
+    border-radius: var(--fam-radius);
+    box-shadow: var(--fam-shadow);
     background: var(--surface);
     color: var(--text);
     text-decoration: none;
@@ -311,9 +331,9 @@
   .page-head h1 {
     margin: 0.75rem 0 0.5rem;
     font-size: clamp(1.6rem, 4vw, 2.1rem);
-    font-weight: 500;
+    font-weight: 700;
     line-height: 1.15;
-    letter-spacing: -0.025em;
+    letter-spacing: -0.02em;
   }
   .page-head p {
     margin: 0;
@@ -351,9 +371,9 @@
     }
   }
   .panel {
-    padding: 1rem;
-    border: 1px solid var(--line);
-    border-radius: calc(var(--radius) * 1.4);
+    padding: 1.25rem;
+    border-radius: var(--fam-radius);
+    box-shadow: var(--fam-shadow);
     background: var(--surface);
   }
   .panel h2 {
@@ -534,6 +554,9 @@
   @media (max-width: 36rem) {
     .brand {
       margin-right: auto;
+    }
+    .family {
+      display: none;
     }
     .header-search {
       order: 1;

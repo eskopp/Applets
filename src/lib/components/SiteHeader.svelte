@@ -16,6 +16,10 @@
 <header class="site-header">
   <div class="wrap">
     <a class="brand" href="/" aria-label="Labor, zur Startseite"> Labor </a>
+    <span class="family">
+      <a href="https://studium.erikskopp.de/">Studium</a>
+      <a href="https://skripte.erikskopp.de/">Skripte</a>
+    </span>
     <form class="header-search" role="search" action="/" method="get" data-search-form>
       <label class="visually-hidden" for="site-search"> Applets suchen </label>
       <Input
